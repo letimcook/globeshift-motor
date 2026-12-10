@@ -8,6 +8,7 @@ E traz bandeiras (flagcdn), fotos (ficheiro indicado ou biblioteca _FOTOS) e min
 Recusa continuar se houver fotos ou miniaturas em falta (ficheiro null / estado a_criar).
 Uso: python noticia.py <episodio.json>"""
 import json
+import os
 import re
 import shutil
 import sys

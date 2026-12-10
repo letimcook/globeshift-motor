@@ -46,7 +46,8 @@ def grava_rel():
 
 def passo(nome, cmd, uv=False, env=None, ok=(0,)):
     if uv:
-        cmd = ["uv", "run"] + (["--offline"] if os.environ.get("GS_UV_OFFLINE", "1") == "1" else []) + ["--no-project"]   # nuvem: GS_UV_OFFLINE=0 + sum([["--with", p] for p in PY_PACOTES], []) + cmd
+        # nuvem: GS_UV_OFFLINE=0 deixa o uv descarregar os pacotes
+        cmd = ["uv", "run"] + (["--offline"] if os.environ.get("GS_UV_OFFLINE", "1") == "1" else []) + ["--no-project"] + sum([["--with", p] for p in PY_PACOTES], []) + cmd
     t0 = time.time()
     e = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "UV_CACHE_DIR": UV_CACHE, **(env or {})}
     # sem janela: corre a partir do pythonw da tarefa agendada, e cada passo abria uma consola preta
