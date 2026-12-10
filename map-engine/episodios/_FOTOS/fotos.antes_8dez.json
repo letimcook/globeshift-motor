@@ -1,0 +1,12 @@
+{
+ "trump":     {"nome": "Donald Trump", "cargo": "U.S. President", "cred": "Daniel Torok (White House), public domain"},
+ "xi":        {"nome": "Xi Jinping", "cargo": "President of China", "cred": "kremlin.ru, CC BY 4.0"},
+ "putin":     {"nome": "Vladimir Putin", "cargo": "President of Russia", "cred": "kremlin.ru, CC BY 4.0"},
+ "kim":       {"nome": "Kim Jong Un", "cargo": "Leader of North Korea", "cred": "kremlin.ru, CC BY 4.0"},
+ "netanyahu": {"nome": "Benjamin Netanyahu", "cargo": "Israel", "cred": "Avi Ohayon (GPO), CC BY-SA 3.0"},
+ "herzog":    {"nome": "Isaac Herzog", "cargo": "President of Israel", "cred": "Avi Ohayon (GPO), CC BY-SA 3.0"},
+ "tusk":      {"nome": "Donald Tusk", "cargo": "Prime Minister of Poland", "cred": "Chancellery of the PM of Poland, CC BY 3.0 PL"},
+ "ghalibaf":  {"nome": "Mohammad Ghalibaf", "cargo": "Speaker, Iran's parliament", "cred": "Seyed Shahabbodin Vajedi, CC BY 4.0"},
+ "barrow":    {"nome": "Adama Barrow", "cargo": "President of The Gambia", "cred": "Chatham House, CC BY 2.0"},
+ "darboe":    {"nome": "Ousainou Darboe", "cargo": "UDP leader, The Gambia", "cred": "The Chronicle Gambia, CC BY 3.0"}
+}

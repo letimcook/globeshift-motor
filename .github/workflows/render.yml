@@ -1,0 +1,74 @@
+# Render GlobeShift na nuvem (Fase II, 10 Dez 2026).
+# Só arranca por ordem do repositório privado (workflow_dispatch com token do dono): visitas e propostas não o accionam.
+# Entrada e saída vão encriptadas; o único segredo aqui (GS_CHAVE_NUVEM) só serve para abrir esses pacotes.
+name: render
+run-name: render ${{ inputs.trabalho }}
+on:
+  workflow_dispatch:
+    inputs:
+      trabalho:
+        description: "identificador do trabalho (ex.: 2026-12-10/short)"
+        required: true
+      pacote:
+        description: "episodio.json comprimido e encriptado (base64)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GS_BIB: ${{ github.workspace }}/BIBLIOTECA_MINIATURAS
+      GS_TILES: ${{ github.workspace }}/.cache/tiles
+      GS_LEMO: ${{ github.workspace }}/lemo-audio
+      GS_TTS: ${{ github.workspace }}/.cache/tts
+      U2NET_HOME: ${{ github.workspace }}/.cache/u2net
+      USERPROFILE: ${{ github.workspace }}/.cache
+      GS_UV_CACHE: ${{ github.workspace }}/.uvcache
+      PYTHONUTF8: "1"
+      GS_UV_OFFLINE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: astral-sh/setup-uv@v6
+      - name: Caches (modelos, amostras, mosaicos, pacotes)
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache
+            .uvcache
+            lemo-audio/core/audio/instruments/vsco2ce
+            ~/.cache/ms-playwright
+          key: motor-v1-${{ hashFiles('lemo-audio/tools/assets.json') }}
+      - name: Dependências
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q pillow numpy shapely onnxruntime requests
+          cd map-engine && npm i -s playwright@1.64.1 && npx playwright install --with-deps chromium >/dev/null
+          cd .. && mkdir -p .cache/tts .cache/u2net .cache/tiles
+          [ -f .cache/tts/kokoro-v1.0.onnx ] || curl -sSL -o .cache/tts/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -f .cache/tts/voices-v1.0.bin ] || curl -sSL -o .cache/tts/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          [ -f .cache/u2net/u2net_human_seg.onnx ] || curl -sSL -o .cache/u2net/u2net_human_seg.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_human_seg.onnx
+          [ -d lemo-audio/core/audio/instruments/vsco2ce ] || (cd lemo-audio && sh tools/fetch.sh instruments vsco2ce >/dev/null)
+      - name: Render (conteúdo só encriptado)
+        env:
+          GS_CHAVE_NUVEM: ${{ secrets.GS_CHAVE_NUVEM }}
+          GS_PACOTE: ${{ inputs.pacote }}
+          GS_TRABALHO: ${{ inputs.trabalho }}
+        run: python nuvem/render_nuvem.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saida
+          path: saida.bin
+          retention-days: 1
+          if-no-files-found: ignore
+      - name: Avisar o bot
+        if: always()
+        run: curl -s -m 20 "https://globeshift-bot.mkbsa02.workers.dev/nuvem?run=${{ github.run_id }}" >/dev/null || true

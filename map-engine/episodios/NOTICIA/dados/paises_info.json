@@ -1,0 +1,1550 @@
+{
+"IDN": {
+"nome": "Indonesia",
+"iso2": "id",
+"lat": 0.105,
+"lon": 113.325
+},
+"MYS": {
+"nome": "Malaysia",
+"iso2": "my",
+"lat": 3.937,
+"lon": 114.613
+},
+"CHL": {
+"nome": "Chile",
+"iso2": "cl",
+"lat": -35.71,
+"lon": -71.496
+},
+"BOL": {
+"nome": "Bolivia",
+"iso2": "bo",
+"lat": -16.288,
+"lon": -64.286
+},
+"PER": {
+"nome": "Peru",
+"iso2": "pe",
+"lat": -9.183,
+"lon": -75.768
+},
+"ARG": {
+"nome": "Argentina",
+"iso2": "ar",
+"lat": -37.091,
+"lon": -63.97
+},
+"ESB": {
+"nome": "Dhekelia",
+"iso2": "-99",
+"lat": 35.026,
+"lon": 33.76
+},
+"CYP": {
+"nome": "Cyprus",
+"iso2": "cy",
+"lat": 34.905,
+"lon": 32.98
+},
+"IND": {
+"nome": "India",
+"iso2": "in",
+"lat": 21.787,
+"lon": 80.227
+},
+"CHN": {
+"nome": "China",
+"iso2": "cn",
+"lat": 36.904,
+"lon": 98.604
+},
+"ISR": {
+"nome": "Israel",
+"iso2": "il",
+"lat": 31.446,
+"lon": 34.663
+},
+"PSX": {
+"nome": "Palestine",
+"iso2": "ps",
+"lat": 31.942,
+"lon": 35.276
+},
+"LBN": {
+"nome": "Lebanon",
+"iso2": "lb",
+"lat": 33.869,
+"lon": 35.907
+},
+"ETH": {
+"nome": "Ethiopia",
+"iso2": "et",
+"lat": 9.129,
+"lon": 38.969
+},
+"SDS": {
+"nome": "S. Sudan",
+"iso2": "ss",
+"lat": 7.858,
+"lon": 29.118
+},
+"SOM": {
+"nome": "Somalia",
+"iso2": "so",
+"lat": 5.128,
+"lon": 46.757
+},
+"KEN": {
+"nome": "Kenya",
+"iso2": "ke",
+"lat": 0.155,
+"lon": 37.448
+},
+"MWI": {
+"nome": "Malawi",
+"iso2": "mw",
+"lat": -13.275,
+"lon": 33.736
+},
+"TZA": {
+"nome": "Tanzania",
+"iso2": "tz",
+"lat": -6.354,
+"lon": 34.209
+},
+"SYR": {
+"nome": "Syria",
+"iso2": "sy",
+"lat": 34.808,
+"lon": 38.562
+},
+"SOL": {
+"nome": "Somaliland",
+"iso2": "-99",
+"lat": 9.74,
+"lon": 46.083
+},
+"FRA": {
+"nome": "France",
+"iso2": "fr",
+"lat": 46.706,
+"lon": 2.188
+},
+"SUR": {
+"nome": "Suriname",
+"iso2": "sr",
+"lat": 3.926,
+"lon": -56.119
+},
+"GUY": {
+"nome": "Guyana",
+"iso2": "gy",
+"lat": 4.862,
+"lon": -58.956
+},
+"KOR": {
+"nome": "South Korea",
+"iso2": "kr",
+"lat": 36.46,
+"lon": 128.011
+},
+"PRK": {
+"nome": "North Korea",
+"iso2": "kp",
+"lat": 40.343,
+"lon": 126.744
+},
+"MAR": {
+"nome": "Morocco",
+"iso2": "ma",
+"lat": 28.68,
+"lon": -9.906
+},
+"SAH": {
+"nome": "W. Sahara",
+"iso2": "eh",
+"lat": 24.2,
+"lon": -12.593
+},
+"CRI": {
+"nome": "Costa Rica",
+"iso2": "cr",
+"lat": 9.621,
+"lon": -83.633
+},
+"NIC": {
+"nome": "Nicaragua",
+"iso2": "ni",
+"lat": 12.846,
+"lon": -85.558
+},
+"COG": {
+"nome": "Congo",
+"iso2": "cg",
+"lat": -0.654,
+"lon": 16.068
+},
+"COD": {
+"nome": "Dem. Rep. Congo",
+"iso2": "cd",
+"lat": -4.042,
+"lon": 22.434
+},
+"BTN": {
+"nome": "Bhutan",
+"iso2": "bt",
+"lat": 27.524,
+"lon": 90.296
+},
+"UKR": {
+"nome": "Ukraine",
+"iso2": "ua",
+"lat": 48.791,
+"lon": 31.061
+},
+"BLR": {
+"nome": "Belarus",
+"iso2": "by",
+"lat": 53.699,
+"lon": 28.019
+},
+"NAM": {
+"nome": "Namibia",
+"iso2": "na",
+"lat": -22.957,
+"lon": 17.234
+},
+"ZAF": {
+"nome": "South Africa",
+"iso2": "za",
+"lat": -28.475,
+"lon": 26.121
+},
+"MAF": {
+"nome": "St-Martin",
+"iso2": "mf",
+"lat": 18.077,
+"lon": -63.059
+},
+"SXM": {
+"nome": "Sint Maarten",
+"iso2": "sx",
+"lat": 18.039,
+"lon": -63.07
+},
+"OMN": {
+"nome": "Oman",
+"iso2": "om",
+"lat": 20.817,
+"lon": 56.965
+},
+"UZB": {
+"nome": "Uzbekistan",
+"iso2": "uz",
+"lat": 41.371,
+"lon": 63.39
+},
+"KAZ": {
+"nome": "Kazakhstan",
+"iso2": "kz",
+"lat": 48.011,
+"lon": 66.326
+},
+"TJK": {
+"nome": "Tajikistan",
+"iso2": "tj",
+"lat": 38.861,
+"lon": 70.928
+},
+"LTU": {
+"nome": "Lithuania",
+"iso2": "lt",
+"lat": 55.173,
+"lon": 24.147
+},
+"BRA": {
+"nome": "Brazil",
+"iso2": "br",
+"lat": -14.239,
+"lon": -49.728
+},
+"URY": {
+"nome": "Uruguay",
+"iso2": "uy",
+"lat": -32.527,
+"lon": -55.819
+},
+"MNG": {
+"nome": "Mongolia",
+"iso2": "mn",
+"lat": 46.859,
+"lon": 105.408
+},
+"RUS": {
+"nome": "Russia",
+"iso2": "ru",
+"lat": 59.465,
+"lon": 88.387
+},
+"CZE": {
+"nome": "Czechia",
+"iso2": "cz",
+"lat": 49.8,
+"lon": 15.513
+},
+"DEU": {
+"nome": "Germany",
+"iso2": "de",
+"lat": 51.085,
+"lon": 10.481
+},
+"EST": {
+"nome": "Estonia",
+"iso2": "ee",
+"lat": 58.588,
+"lon": 25.493
+},
+"LVA": {
+"nome": "Latvia",
+"iso2": "lv",
+"lat": 56.868,
+"lon": 24.383
+},
+"NOR": {
+"nome": "Norway",
+"iso2": "no",
+"lat": 64.562,
+"lon": 12.675
+},
+"SWE": {
+"nome": "Sweden",
+"iso2": "se",
+"lat": 62.195,
+"lon": 14.905
+},
+"FIN": {
+"nome": "Finland",
+"iso2": "fi",
+"lat": 64.944,
+"lon": 27.416
+},
+"VNM": {
+"nome": "Vietnam",
+"iso2": "vn",
+"lat": 15.962,
+"lon": 107.853
+},
+"KHM": {
+"nome": "Cambodia",
+"iso2": "kh",
+"lat": 12.559,
+"lon": 105.103
+},
+"LUX": {
+"nome": "Luxembourg",
+"iso2": "lu",
+"lat": 49.807,
+"lon": 6.065
+},
+"ARE": {
+"nome": "United Arab Emirates",
+"iso2": "ae",
+"lat": 24.353,
+"lon": 55.137
+},
+"BEL": {
+"nome": "Belgium",
+"iso2": "be",
+"lat": 50.498,
+"lon": 4.842
+},
+"GEO": {
+"nome": "Georgia",
+"iso2": "ge",
+"lat": 42.287,
+"lon": 43.637
+},
+"MKD": {
+"nome": "North Macedonia",
+"iso2": "mk",
+"lat": 41.605,
+"lon": 21.731
+},
+"ALB": {
+"nome": "Albania",
+"iso2": "al",
+"lat": 41.146,
+"lon": 20.006
+},
+"AZE": {
+"nome": "Azerbaijan",
+"iso2": "az",
+"lat": 40.137,
+"lon": 47.726
+},
+"KOS": {
+"nome": "Kosovo",
+"iso2": "xk",
+"lat": 42.556,
+"lon": 20.896
+},
+"TUR": {
+"nome": "Turkey",
+"iso2": "tr",
+"lat": 38.961,
+"lon": 35.479
+},
+"ESP": {
+"nome": "Spain",
+"iso2": "es",
+"lat": 39.899,
+"lon": -3.477
+},
+"LAO": {
+"nome": "Laos",
+"iso2": "la",
+"lat": 18.206,
+"lon": 104.684
+},
+"KGZ": {
+"nome": "Kyrgyzstan",
+"iso2": "kg",
+"lat": 41.225,
+"lon": 75.07
+},
+"ARM": {
+"nome": "Armenia",
+"iso2": "am",
+"lat": 40.079,
+"lon": 44.837
+},
+"DNK": {
+"nome": "Denmark",
+"iso2": "dk",
+"lat": 56.274,
+"lon": 9.26
+},
+"LBY": {
+"nome": "Libya",
+"iso2": "ly",
+"lat": 26.343,
+"lon": 17.232
+},
+"TUN": {
+"nome": "Tunisia",
+"iso2": "tn",
+"lat": 33.791,
+"lon": 8.863
+},
+"ROU": {
+"nome": "Romania",
+"iso2": "ro",
+"lat": 45.962,
+"lon": 24.248
+},
+"HUN": {
+"nome": "Hungary",
+"iso2": "hu",
+"lat": 47.158,
+"lon": 19.119
+},
+"SVK": {
+"nome": "Slovakia",
+"iso2": "sk",
+"lat": 48.675,
+"lon": 19.645
+},
+"POL": {
+"nome": "Poland",
+"iso2": "pl",
+"lat": 51.92,
+"lon": 19.156
+},
+"IRL": {
+"nome": "Ireland",
+"iso2": "ie",
+"lat": 53.416,
+"lon": -7.958
+},
+"GBR": {
+"nome": "United Kingdom",
+"iso2": "gb",
+"lat": 54.314,
+"lon": -1.912
+},
+"GRC": {
+"nome": "Greece",
+"iso2": "gr",
+"lat": 39.07,
+"lon": 21.953
+},
+"ZMB": {
+"nome": "Zambia",
+"iso2": "zm",
+"lat": -13.126,
+"lon": 25.415
+},
+"SLE": {
+"nome": "Sierra Leone",
+"iso2": "sl",
+"lat": 8.46,
+"lon": -11.89
+},
+"GIN": {
+"nome": "Guinea",
+"iso2": "gn",
+"lat": 9.932,
+"lon": -9.676
+},
+"LBR": {
+"nome": "Liberia",
+"iso2": "lr",
+"lat": 6.456,
+"lon": -9.685
+},
+"CAF": {
+"nome": "Central African Rep.",
+"iso2": "cf",
+"lat": 6.615,
+"lon": 20.633
+},
+"SDN": {
+"nome": "Sudan",
+"iso2": "sd",
+"lat": 15.451,
+"lon": 29.777
+},
+"DJI": {
+"nome": "Djibouti",
+"iso2": "dj",
+"lat": 11.82,
+"lon": 42.496
+},
+"ERI": {
+"nome": "Eritrea",
+"iso2": "er",
+"lat": 15.182,
+"lon": 38.084
+},
+"AUT": {
+"nome": "Austria",
+"iso2": "at",
+"lat": 47.695,
+"lon": 14.764
+},
+"IRQ": {
+"nome": "Iraq",
+"iso2": "iq",
+"lat": 33.221,
+"lon": 42.492
+},
+"ITA": {
+"nome": "Italy",
+"iso2": "it",
+"lat": 42.492,
+"lon": 12.692
+},
+"CHE": {
+"nome": "Switzerland",
+"iso2": "ch",
+"lat": 46.812,
+"lon": 8.427
+},
+"IRN": {
+"nome": "Iran",
+"iso2": "ir",
+"lat": 32.422,
+"lon": 54.076
+},
+"NLD": {
+"nome": "Netherlands",
+"iso2": "nl",
+"lat": 52.106,
+"lon": 5.516
+},
+"LIE": {
+"nome": "Liechtenstein",
+"iso2": "li",
+"lat": 47.157,
+"lon": 9.535
+},
+"CIV": {
+"nome": "Côte d'Ivoire",
+"iso2": "ci",
+"lat": 7.52,
+"lon": -5.693
+},
+"SRB": {
+"nome": "Serbia",
+"iso2": "rs",
+"lat": 44.206,
+"lon": 20.997
+},
+"MLI": {
+"nome": "Mali",
+"iso2": "ml",
+"lat": 17.606,
+"lon": -0.754
+},
+"SEN": {
+"nome": "Senegal",
+"iso2": "sn",
+"lat": 14.489,
+"lon": -14.657
+},
+"NGA": {
+"nome": "Nigeria",
+"iso2": "ng",
+"lat": 9.076,
+"lon": 7.933
+},
+"BEN": {
+"nome": "Benin",
+"iso2": "bj",
+"lat": 9.307,
+"lon": 2.281
+},
+"AGO": {
+"nome": "Angola",
+"iso2": "ao",
+"lat": -11.931,
+"lon": 18.864
+},
+"HRV": {
+"nome": "Croatia",
+"iso2": "hr",
+"lat": 44.745,
+"lon": 15.322
+},
+"SVN": {
+"nome": "Slovenia",
+"iso2": "si",
+"lat": 46.15,
+"lon": 14.616
+},
+"QAT": {
+"nome": "Qatar",
+"iso2": "qa",
+"lat": 25.364,
+"lon": 51.138
+},
+"SAU": {
+"nome": "Saudi Arabia",
+"iso2": "sa",
+"lat": 24.244,
+"lon": 44.663
+},
+"BWA": {
+"nome": "Botswana",
+"iso2": "bw",
+"lat": -22.345,
+"lon": 24.471
+},
+"ZWE": {
+"nome": "Zimbabwe",
+"iso2": "zw",
+"lat": -19.008,
+"lon": 29.328
+},
+"PAK": {
+"nome": "Pakistan",
+"iso2": "pk",
+"lat": 30.38,
+"lon": 70.087
+},
+"BGR": {
+"nome": "Bulgaria",
+"iso2": "bg",
+"lat": 42.732,
+"lon": 25.19
+},
+"THA": {
+"nome": "Thailand",
+"iso2": "th",
+"lat": 13.032,
+"lon": 101.693
+},
+"SMR": {
+"nome": "San Marino",
+"iso2": "sm",
+"lat": 43.934,
+"lon": 12.438
+},
+"HTI": {
+"nome": "Haiti",
+"iso2": "ht",
+"lat": 18.982,
+"lon": -72.283
+},
+"DOM": {
+"nome": "Dominican Rep.",
+"iso2": "do",
+"lat": 18.777,
+"lon": -70.125
+},
+"TCD": {
+"nome": "Chad",
+"iso2": "td",
+"lat": 15.444,
+"lon": 18.54
+},
+"KWT": {
+"nome": "Kuwait",
+"iso2": "kw",
+"lat": 29.314,
+"lon": 47.418
+},
+"SLV": {
+"nome": "El Salvador",
+"iso2": "sv",
+"lat": 13.806,
+"lon": -88.912
+},
+"GTM": {
+"nome": "Guatemala",
+"iso2": "gt",
+"lat": 15.774,
+"lon": -90.287
+},
+"TLS": {
+"nome": "Timor-Leste",
+"iso2": "tl",
+"lat": -8.881,
+"lon": 125.764
+},
+"BRN": {
+"nome": "Brunei",
+"iso2": "bn",
+"lat": 4.538,
+"lon": 114.468
+},
+"MCO": {
+"nome": "Monaco",
+"iso2": "mc",
+"lat": 43.742,
+"lon": 7.403
+},
+"DZA": {
+"nome": "Algeria",
+"iso2": "dz",
+"lat": 28.051,
+"lon": 0.588
+},
+"MOZ": {
+"nome": "Mozambique",
+"iso2": "mz",
+"lat": -18.637,
+"lon": 34.671
+},
+"SWZ": {
+"nome": "eSwatini",
+"iso2": "sz",
+"lat": -26.54,
+"lon": 31.448
+},
+"BDI": {
+"nome": "Burundi",
+"iso2": "bi",
+"lat": -3.385,
+"lon": 29.918
+},
+"RWA": {
+"nome": "Rwanda",
+"iso2": "rw",
+"lat": -1.947,
+"lon": 29.981
+},
+"MMR": {
+"nome": "Myanmar",
+"iso2": "mm",
+"lat": 19.262,
+"lon": 95.908
+},
+"BGD": {
+"nome": "Bangladesh",
+"iso2": "bd",
+"lat": 23.678,
+"lon": 89.859
+},
+"AND": {
+"nome": "Andorra",
+"iso2": "ad",
+"lat": 42.536,
+"lon": 1.562
+},
+"AFG": {
+"nome": "Afghanistan",
+"iso2": "af",
+"lat": 33.933,
+"lon": 65.178
+},
+"MNE": {
+"nome": "Montenegro",
+"iso2": "me",
+"lat": 42.701,
+"lon": 19.289
+},
+"BIH": {
+"nome": "Bosnia and Herz.",
+"iso2": "ba",
+"lat": 43.919,
+"lon": 17.936
+},
+"UGA": {
+"nome": "Uganda",
+"iso2": "ug",
+"lat": 1.38,
+"lon": 32.684
+},
+"USG": {
+"nome": "USNB Guantanamo Bay",
+"iso2": "-99",
+"lat": 19.932,
+"lon": -75.115
+},
+"CUB": {
+"nome": "Cuba",
+"iso2": "cu",
+"lat": 21.52,
+"lon": -77.952
+},
+"HND": {
+"nome": "Honduras",
+"iso2": "hn",
+"lat": 14.505,
+"lon": -87.23
+},
+"ECU": {
+"nome": "Ecuador",
+"iso2": "ec",
+"lat": -1.789,
+"lon": -78.281
+},
+"COL": {
+"nome": "Colombia",
+"iso2": "co",
+"lat": 4.113,
+"lon": -72.586
+},
+"PRY": {
+"nome": "Paraguay",
+"iso2": "py",
+"lat": -23.439,
+"lon": -58.472
+},
+"BRI": {
+"nome": "Brazilian I.",
+"iso2": "br",
+"lat": -30.187,
+"lon": -57.622
+},
+"PRT": {
+"nome": "Portugal",
+"iso2": "pt",
+"lat": 39.565,
+"lon": -8.292
+},
+"MDA": {
+"nome": "Moldova",
+"iso2": "md",
+"lat": 46.973,
+"lon": 28.823
+},
+"TKM": {
+"nome": "Turkmenistan",
+"iso2": "tm",
+"lat": 38.966,
+"lon": 59.015
+},
+"JOR": {
+"nome": "Jordan",
+"iso2": "jo",
+"lat": 31.27,
+"lon": 36.3
+},
+"NPL": {
+"nome": "Nepal",
+"iso2": "np",
+"lat": 28.377,
+"lon": 83.103
+},
+"LSO": {
+"nome": "Lesotho",
+"iso2": "ls",
+"lat": -29.615,
+"lon": 28.164
+},
+"CMR": {
+"nome": "Cameroon",
+"iso2": "cm",
+"lat": 7.372,
+"lon": 13.611
+},
+"GAB": {
+"nome": "Gabon",
+"iso2": "ga",
+"lat": -0.815,
+"lon": 11.734
+},
+"NER": {
+"nome": "Niger",
+"iso2": "ne",
+"lat": 17.604,
+"lon": 9.883
+},
+"BFA": {
+"nome": "Burkina Faso",
+"iso2": "bf",
+"lat": 12.223,
+"lon": -1.211
+},
+"TGO": {
+"nome": "Togo",
+"iso2": "tg",
+"lat": 8.634,
+"lon": 1.015
+},
+"GHA": {
+"nome": "Ghana",
+"iso2": "gh",
+"lat": 7.952,
+"lon": -1.077
+},
+"GNB": {
+"nome": "Guinea-Bissau",
+"iso2": "gw",
+"lat": 11.802,
+"lon": -14.354
+},
+"GIB": {
+"nome": "Gibraltar",
+"iso2": "gi",
+"lat": 36.127,
+"lon": -5.346
+},
+"USA": {
+"nome": "United States of America",
+"iso2": "us",
+"lat": 37.246,
+"lon": -99.698
+},
+"CAN": {
+"nome": "Canada",
+"iso2": "ca",
+"lat": 56.837,
+"lon": -110.431
+},
+"MEX": {
+"nome": "Mexico",
+"iso2": "mx",
+"lat": 23.629,
+"lon": -102.258
+},
+"BLZ": {
+"nome": "Belize",
+"iso2": "bz",
+"lat": 17.198,
+"lon": -88.724
+},
+"PAN": {
+"nome": "Panama",
+"iso2": "pa",
+"lat": 8.417,
+"lon": -81.467
+},
+"VEN": {
+"nome": "Venezuela",
+"iso2": "ve",
+"lat": 6.421,
+"lon": -65.41
+},
+"PNG": {
+"nome": "Papua New Guinea",
+"iso2": "pg",
+"lat": -6.64,
+"lon": 144.362
+},
+"EGY": {
+"nome": "Egypt",
+"iso2": "eg",
+"lat": 26.824,
+"lon": 29.464
+},
+"YEM": {
+"nome": "Yemen",
+"iso2": "ye",
+"lat": 15.802,
+"lon": 47.486
+},
+"MRT": {
+"nome": "Mauritania",
+"iso2": "mr",
+"lat": 21.011,
+"lon": -11.483
+},
+"GNQ": {
+"nome": "Eq. Guinea",
+"iso2": "gq",
+"lat": 1.631,
+"lon": 10.474
+},
+"GMB": {
+"nome": "Gambia",
+"iso2": "gm",
+"lat": 13.443,
+"lon": -14.34
+},
+"HKG": {
+"nome": "Hong Kong",
+"iso2": "hk",
+"lat": 22.411,
+"lon": 114.056
+},
+"VAT": {
+"nome": "Vatican",
+"iso2": "va",
+"lat": 41.903,
+"lon": 12.453
+},
+"CYN": {
+"nome": "N. Cyprus",
+"iso2": "-99",
+"lat": 35.346,
+"lon": 33.815
+},
+"CNM": {
+"nome": "Cyprus U.N. Buffer Zone",
+"iso2": "-99",
+"lat": 35.09,
+"lon": 32.928
+},
+"KAS": {
+"nome": "Siachen Glacier",
+"iso2": "-99",
+"lat": 35.418,
+"lon": 77.271
+},
+"KAB": {
+"nome": "Baikonur",
+"iso2": "kz",
+"lat": 45.957,
+"lon": 63.384
+},
+"WSB": {
+"nome": "Akrotiri",
+"iso2": "-99",
+"lat": 34.637,
+"lon": 32.936
+},
+"SPI": {
+"nome": "Southern Patagonian Ice Field",
+"iso2": "-99",
+"lat": -49.519,
+"lon": -73.315
+},
+"BRT": {
+"nome": "Bir Tawil",
+"iso2": "-99",
+"lat": 21.852,
+"lon": 33.701
+},
+"ATA": {
+"nome": "Antarctica",
+"iso2": "aq",
+"lat": -76.606,
+"lon": 66.275
+},
+"AUS": {
+"nome": "Australia",
+"iso2": "au",
+"lat": -24.923,
+"lon": 133.081
+},
+"GRL": {
+"nome": "Greenland",
+"iso2": "gl",
+"lat": 71.811,
+"lon": -40.333
+},
+"FJI": {
+"nome": "Fiji",
+"iso2": "fj",
+"lat": -17.792,
+"lon": 177.986
+},
+"NZL": {
+"nome": "New Zealand",
+"iso2": "nz",
+"lat": -43.595,
+"lon": 171.234
+},
+"NCL": {
+"nome": "New Caledonia",
+"iso2": "nc",
+"lat": -21.234,
+"lon": 165.242
+},
+"MDG": {
+"nome": "Madagascar",
+"iso2": "mg",
+"lat": -18.769,
+"lon": 46.729
+},
+"PHL": {
+"nome": "Philippines",
+"iso2": "ph",
+"lat": 15.584,
+"lon": 120.733
+},
+"LKA": {
+"nome": "Sri Lanka",
+"iso2": "lk",
+"lat": 7.879,
+"lon": 80.667
+},
+"CUW": {
+"nome": "Curaçao",
+"iso2": "cw",
+"lat": 12.212,
+"lon": -69.035
+},
+"ABW": {
+"nome": "Aruba",
+"iso2": "aw",
+"lat": 12.527,
+"lon": -69.985
+},
+"BHS": {
+"nome": "Bahamas",
+"iso2": "bs",
+"lat": 24.742,
+"lon": -78.039
+},
+"TCA": {
+"nome": "Turks and Caicos Is.",
+"iso2": "tc",
+"lat": 21.804,
+"lon": -71.757
+},
+"TWN": {
+"nome": "Taiwan",
+"iso2": "cn-tw",
+"lat": 23.617,
+"lon": 120.828
+},
+"JPN": {
+"nome": "Japan",
+"iso2": "jp",
+"lat": 37.497,
+"lon": 139.837
+},
+"SPM": {
+"nome": "St. Pierre and Miquelon",
+"iso2": "pm",
+"lat": 46.963,
+"lon": -56.325
+},
+"ISL": {
+"nome": "Iceland",
+"iso2": "is",
+"lat": 64.965,
+"lon": -18.468
+},
+"PCN": {
+"nome": "Pitcairn Is.",
+"iso2": "pn",
+"lat": -24.369,
+"lon": -128.317
+},
+"PYF": {
+"nome": "Fr. Polynesia",
+"iso2": "pf",
+"lat": -17.678,
+"lon": -149.466
+},
+"ATF": {
+"nome": "Fr. S. Antarctic Lands",
+"iso2": "tf",
+"lat": -49.188,
+"lon": 70.225
+},
+"SYC": {
+"nome": "Seychelles",
+"iso2": "sc",
+"lat": -4.686,
+"lon": 55.491
+},
+"KIR": {
+"nome": "Kiribati",
+"iso2": "ki",
+"lat": 1.871,
+"lon": -157.378
+},
+"MHL": {
+"nome": "Marshall Is.",
+"iso2": "mh",
+"lat": 7.123,
+"lon": 171.099
+},
+"TTO": {
+"nome": "Trinidad and Tobago",
+"iso2": "tt",
+"lat": 10.44,
+"lon": -61.26
+},
+"GRD": {
+"nome": "Grenada",
+"iso2": "gd",
+"lat": 12.123,
+"lon": -61.677
+},
+"VCT": {
+"nome": "St. Vin. and Gren.",
+"iso2": "vc",
+"lat": 13.263,
+"lon": -61.197
+},
+"BRB": {
+"nome": "Barbados",
+"iso2": "bb",
+"lat": 13.194,
+"lon": -59.566
+},
+"LCA": {
+"nome": "Saint Lucia",
+"iso2": "lc",
+"lat": 13.913,
+"lon": -60.978
+},
+"DMA": {
+"nome": "Dominica",
+"iso2": "dm",
+"lat": 15.425,
+"lon": -61.345
+},
+"UMI": {
+"nome": "U.S. Minor Outlying Is.",
+"iso2": "um",
+"lat": 5.88,
+"lon": -162.071
+},
+"MSR": {
+"nome": "Montserrat",
+"iso2": "ms",
+"lat": 16.752,
+"lon": -62.188
+},
+"ATG": {
+"nome": "Antigua and Barb.",
+"iso2": "ag",
+"lat": 17.079,
+"lon": -61.788
+},
+"KNA": {
+"nome": "St. Kitts and Nevis",
+"iso2": "kn",
+"lat": 17.317,
+"lon": -62.749
+},
+"VIR": {
+"nome": "U.S. Virgin Is.",
+"iso2": "vi",
+"lat": 17.733,
+"lon": -64.757
+},
+"BLM": {
+"nome": "St-Barthélemy",
+"iso2": "bl",
+"lat": 17.91,
+"lon": -62.829
+},
+"PRI": {
+"nome": "Puerto Rico",
+"iso2": "pr",
+"lat": 18.221,
+"lon": -66.401
+},
+"AIA": {
+"nome": "Anguilla",
+"iso2": "ai",
+"lat": 18.224,
+"lon": -63.043
+},
+"VGB": {
+"nome": "British Virgin Is.",
+"iso2": "vg",
+"lat": 18.418,
+"lon": -64.642
+},
+"JAM": {
+"nome": "Jamaica",
+"iso2": "jm",
+"lat": 18.119,
+"lon": -77.176
+},
+"CYM": {
+"nome": "Cayman Is.",
+"iso2": "ky",
+"lat": 19.329,
+"lon": -81.181
+},
+"BMU": {
+"nome": "Bermuda",
+"iso2": "bm",
+"lat": 32.319,
+"lon": -64.728
+},
+"HMD": {
+"nome": "Heard I. and McDonald Is.",
+"iso2": "hm",
+"lat": -53.083,
+"lon": 73.523
+},
+"SHN": {
+"nome": "Saint Helena",
+"iso2": "sh",
+"lat": -15.955,
+"lon": -5.713
+},
+"MUS": {
+"nome": "Mauritius",
+"iso2": "mu",
+"lat": -20.254,
+"lon": 57.583
+},
+"COM": {
+"nome": "Comoros",
+"iso2": "km",
+"lat": -11.649,
+"lon": 43.315
+},
+"STP": {
+"nome": "São Tomé and Principe",
+"iso2": "st",
+"lat": 0.216,
+"lon": 6.601
+},
+"CPV": {
+"nome": "Cabo Verde",
+"iso2": "cv",
+"lat": 15.121,
+"lon": -23.643
+},
+"MLT": {
+"nome": "Malta",
+"iso2": "mt",
+"lat": 35.895,
+"lon": 14.438
+},
+"JEY": {
+"nome": "Jersey",
+"iso2": "je",
+"lat": 49.218,
+"lon": -2.122
+},
+"GGY": {
+"nome": "Guernsey",
+"iso2": "gg",
+"lat": 49.473,
+"lon": -2.568
+},
+"IMN": {
+"nome": "Isle of Man",
+"iso2": "im",
+"lat": 54.239,
+"lon": -4.51
+},
+"ALD": {
+"nome": "Åland",
+"iso2": "ax",
+"lat": 60.229,
+"lon": 19.932
+},
+"FRO": {
+"nome": "Faeroe Is.",
+"iso2": "fo",
+"lat": 62.125,
+"lon": -6.985
+},
+"IOA": {
+"nome": "Indian Ocean Ter.",
+"iso2": "au",
+"lat": -10.496,
+"lon": 105.65
+},
+"IOT": {
+"nome": "Br. Indian Ocean Ter.",
+"iso2": "io",
+"lat": -7.356,
+"lon": 72.435
+},
+"SGP": {
+"nome": "Singapore",
+"iso2": "sg",
+"lat": 1.365,
+"lon": 103.831
+},
+"NFK": {
+"nome": "Norfolk Island",
+"iso2": "nf",
+"lat": -29.039,
+"lon": 167.957
+},
+"COK": {
+"nome": "Cook Is.",
+"iso2": "ck",
+"lat": -21.222,
+"lon": -159.787
+},
+"TON": {
+"nome": "Tonga",
+"iso2": "to",
+"lat": -21.166,
+"lon": -175.283
+},
+"WLF": {
+"nome": "Wallis and Futuna Is.",
+"iso2": "wf",
+"lat": -13.281,
+"lon": -176.161
+},
+"WSM": {
+"nome": "Samoa",
+"iso2": "ws",
+"lat": -13.635,
+"lon": -172.431
+},
+"SLB": {
+"nome": "Solomon Is.",
+"iso2": "sb",
+"lat": -9.589,
+"lon": 160.148
+},
+"TUV": {
+"nome": "Tuvalu",
+"iso2": "tv",
+"lat": -8.504,
+"lon": 179.206
+},
+"MDV": {
+"nome": "Maldives",
+"iso2": "mv",
+"lat": 4.199,
+"lon": 73.534
+},
+"NRU": {
+"nome": "Nauru",
+"iso2": "nr",
+"lat": -0.521,
+"lon": 166.933
+},
+"FSM": {
+"nome": "Micronesia",
+"iso2": "fm",
+"lat": 6.885,
+"lon": 158.247
+},
+"SGS": {
+"nome": "S. Geo. and the Is.",
+"iso2": "gs",
+"lat": -54.43,
+"lon": -36.492
+},
+"FLK": {
+"nome": "Falkland Is.",
+"iso2": "fk",
+"lat": -51.794,
+"lon": -58.614
+},
+"VUT": {
+"nome": "Vanuatu",
+"iso2": "vu",
+"lat": -15.142,
+"lon": 167.035
+},
+"NIU": {
+"nome": "Niue",
+"iso2": "nu",
+"lat": -19.058,
+"lon": -169.864
+},
+"ASM": {
+"nome": "American Samoa",
+"iso2": "as",
+"lat": -14.311,
+"lon": -170.753
+},
+"PLW": {
+"nome": "Palau",
+"iso2": "pw",
+"lat": 7.544,
+"lon": 134.581
+},
+"GUM": {
+"nome": "Guam",
+"iso2": "gu",
+"lat": 13.46,
+"lon": 144.761
+},
+"MNP": {
+"nome": "N. Mariana Is.",
+"iso2": "mp",
+"lat": 15.186,
+"lon": 145.736
+},
+"BHR": {
+"nome": "Bahrain",
+"iso2": "bh",
+"lat": 26.002,
+"lon": 50.545
+},
+"CSI": {
+"nome": "Coral Sea Is.",
+"iso2": "au",
+"lat": -21.03,
+"lon": 154.391
+},
+"PGA": {
+"nome": "Spratly Is.",
+"iso2": "-99",
+"lat": 10.729,
+"lon": 115.823
+},
+"CLP": {
+"nome": "Clipperton I.",
+"iso2": "fr",
+"lat": 10.297,
+"lon": -109.221
+},
+"MAC": {
+"nome": "Macao",
+"iso2": "mo",
+"lat": 22.136,
+"lon": 113.559
+},
+"ATC": {
+"nome": "Ashmore and Cartier Is.",
+"iso2": "au",
+"lat": -12.433,
+"lon": 123.586
+},
+"BJN": {
+"nome": "Bajo Nuevo Bank",
+"iso2": "-99",
+"lat": 15.796,
+"lon": -79.988
+},
+"SER": {
+"nome": "Serranilla Bank",
+"iso2": "-99",
+"lat": 15.866,
+"lon": -78.638
+},
+"SCR": {
+"nome": "Scarborough Reef",
+"iso2": "-99",
+"lat": 15.153,
+"lon": 117.754
+}
+}

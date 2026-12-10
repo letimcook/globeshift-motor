@@ -1,0 +1,185 @@
+{
+ "trump": {
+  "nome": "Donald Trump",
+  "cargo": "U.S. President",
+  "cred": "Daniel Torok (White House), public domain"
+ },
+ "xi": {
+  "nome": "Xi Jinping",
+  "cargo": "President of China",
+  "cred": "kremlin.ru, CC BY 4.0"
+ },
+ "putin": {
+  "nome": "Vladimir Putin",
+  "cargo": "President of Russia",
+  "cred": "kremlin.ru, CC BY 4.0"
+ },
+ "kim": {
+  "nome": "Kim Jong Un",
+  "cargo": "Leader of North Korea",
+  "cred": "kremlin.ru, CC BY 4.0"
+ },
+ "netanyahu": {
+  "nome": "Benjamin Netanyahu",
+  "cargo": "Israel",
+  "cred": "Avi Ohayon (GPO), CC BY-SA 3.0"
+ },
+ "herzog": {
+  "nome": "Isaac Herzog",
+  "cargo": "President of Israel",
+  "cred": "Avi Ohayon (GPO), CC BY-SA 3.0"
+ },
+ "tusk": {
+  "nome": "Donald Tusk",
+  "cargo": "Prime Minister of Poland",
+  "cred": "Chancellery of the PM of Poland, CC BY 3.0 PL"
+ },
+ "ghalibaf": {
+  "nome": "Mohammad Ghalibaf",
+  "cargo": "Speaker, Iran's parliament",
+  "cred": "Seyed Shahabbodin Vajedi, CC BY 4.0"
+ },
+ "barrow": {
+  "nome": "Adama Barrow",
+  "cargo": "President of The Gambia",
+  "cred": "Chatham House, CC BY 2.0"
+ },
+ "darboe": {
+  "nome": "Ousainou Darboe",
+  "cargo": "UDP leader, The Gambia",
+  "cred": "The Chronicle Gambia, CC BY 3.0"
+ },
+ "mark_rutte": {
+  "nome": "Mark Rutte",
+  "cargo": "Secretary General of NATO since 2024",
+  "cred": "Foreign, Commonwealth & Development Office, CC BY 4.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Mark_Rutte_NATO_Secretary_General_2026_%28cropped%29.jpg/960px-Mark_Rutte_NATO_Secretary_General_2026_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "listyo_sigit": {
+  "nome": "Listyo Sigit",
+  "cargo": "Named by Police",
+  "cred": "Kantor Staf Presiden Republik Indonesia, Public domain",
+  "auto": true,
+  "origem": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Listyo_Sigit_Prabowo%2C_Kepala_Staf_Presiden_%282026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "avigdor_lieberman": {
+  "nome": "Avigdor Lieberman",
+  "cargo": "Yisrael Beiteinu Leader",
+  "cred": "Jim Mattis, Public domain",
+  "auto": true,
+  "origem": "https://upload.wikimedia.org/wikipedia/commons/0/06/Avigdor_Lieberman_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "ulrich_siegmund": {
+  "nome": "Ulrich Siegmund",
+  "cargo": "Premier of Saxony-Anhalt",
+  "cred": "Roy Zuo, CC BY-SA 4.0",
+  "auto": true,
+  "origem": "https://upload.wikimedia.org/wikipedia/commons/8/87/%282026%29_AfD_Ulrich_Siegmund_160856370_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "friedrich_merz": {
+  "nome": "Friedrich Merz",
+  "cargo": "Chancellor of Germany",
+  "cred": "Steffen Prößdorf, CC BY-SA 4.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/2024-08-21_Friedrich_Merz_in_Erfurt_2024_STP_3041_by_Stepro_%283x4_cropped%29.jpg/960px-2024-08-21_Friedrich_Merz_in_Erfurt_2024_STP_3041_by_Stepro_%283x4_cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "kash_patel": {
+  "nome": "Kash Patel",
+  "cargo": "FBI Director",
+  "cred": "Federal Bureau of Investigation, Public domain",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Official_Portrait_of_FBI_Director_Kash_Patel_%28cropped%29.jpg/960px-Official_Portrait_of_FBI_Director_Kash_Patel_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "elon_musk": {
+  "nome": "Elon Musk",
+  "cargo": "Industrialist and investor (born 1971)",
+  "cred": "Gage Skidmore, CC BY-SA 4.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Elon_Musk_-_54820081119_%283x4_cropped%2C_Rule_of_thirds%29.jpg/960px-Elon_Musk_-_54820081119_%283x4_cropped%2C_Rule_of_thirds%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "bernard_arnault": {
+  "nome": "Bernard Arnault",
+  "cargo": "French businessman (born 1949)",
+  "cred": "Jérémy Barande, CC BY-SA 2.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Bernard_Arnault_%283%29_-_2017_%28cropped%29.jpg/960px-Bernard_Arnault_%283%29_-_2017_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "gautam_adani": {
+  "nome": "Gautam Adani",
+  "cargo": "Indian businessman (born 1962)",
+  "cred": "Gautam Adani, CC BY 3.0",
+  "auto": true,
+  "origem": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Gautam_Adani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "carlos_slim": {
+  "nome": "Carlos Slim",
+  "cargo": "Mexican business oligarch (born 1940)",
+  "cred": "Secretaría de Cultura Ciudad de México from México, CC BY 2.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Carlos_Slim_%2845680472234%29_%28cropped%29.jpg/960px-Carlos_Slim_%2845680472234%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "aliko_dangote": {
+  "nome": "Aliko Dangote",
+  "cargo": "Nigerian businessman (born 1957)",
+  "cred": "Saba Dubai, CC BY 3.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Al_Shabani_at_the_acquisition_of_Dangote_Cement_by_ICD_in_2014_%28cropped%29.jpg/960px-Al_Shabani_at_the_acquisition_of_Dangote_Cement_by_ICD_in_2014_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "tadashi_yanai": {
+  "nome": "Tadashi Yanai",
+  "cargo": "Fast Retailing (Uniqlo)",
+  "cred": "Prime Minister's Office of India, GODL-India",
+  "auto": true,
+  "origem": "https://commons.wikimedia.org/wiki/File:Tadashi_Yanai,_in_Japan_on_May_23,_2022_(1)_(cropped).jpg"
+ },
+ "alice_weidel": {
+  "nome": "Alice Weidel",
+  "cargo": "AfD Federal Co-Leader",
+  "cred": "Elekes Andor, CC BY 4.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Alice_Weidel_in_2025_%28cropped%29.jpg/960px-Alice_Weidel_in_2025_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "gina_rinehart": {
+  "nome": "Gina Rinehart",
+  "cargo": "Australian businesswoman (born 1954)",
+  "cred": "Minister for Trade and Investment The Hon Andrew Robb AO MP, CC BY 4.0",
+  "auto": true,
+  "origem": "https://upload.wikimedia.org/wikipedia/commons/2/21/Gina_Rinehart_June_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "zhang_yiming": {
+  "nome": "Zhang Yiming",
+  "cargo": "Chinese internet entrepreneur (born 1983)",
+  "cred": "CEO Magazine, CC BY-SA 4.0",
+  "auto": true,
+  "origem": "https://upload.wikimedia.org/wikipedia/commons/e/e0/The_CEO_Magazine_Cover.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ },
+ "changpeng_zhao": {
+  "nome": "Changpeng Zhao",
+  "cargo": "",
+  "cred": "Aevozer, CC BY-SA 4.0",
+  "auto": true,
+  "origem": "https://commons.wikimedia.org/wiki/File:Changpeng_Zhao_in_2022_(cropped).jpg"
+ },
+ "jay_y_lee": {
+  "nome": "Jay Y. Lee",
+  "cargo": "",
+  "cred": "KBS, CC BY 3.0",
+  "auto": true,
+  "origem": "https://commons.wikimedia.org/wiki/File:Lee_Jae-yong_in_2016.jpg"
+ },
+ "james_k_polk": {
+  "nome": "James K. Polk",
+  "cargo": "U.S. PRESIDENT",
+  "cred": "James_Polk.jpg: Brady, Mathew B., 1823 (ca.)-1896, photograp, Public domain",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/James_K._Polk_restored_%283x4_cropped%29.jpg/960px-James_K._Polk_restored_%283x4_cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "winfield_scott": {
+  "nome": "Winfield Scott",
+  "cargo": "U.S. MAJOR GENERAL",
+  "cred": "Charles D. Fredricks & Company, Public domain",
+  "auto": true,
+  "origem": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Winfield_Scott_by_Fredricks%2C_1862_crop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+ }
+}

@@ -1,0 +1,2 @@
+core/audio e tools/: Lemo-Opuscar (https://github.com/lemomo-ai/lemo-opuscar), MIT License.
+As amostras de instrumentos são descarregadas na hora (tools/fetch.sh) e mantêm as suas licenças.
