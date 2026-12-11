@@ -71,4 +71,11 @@ jobs:
           if-no-files-found: ignore
       - name: Avisar o bot
         if: always()
-        run: curl -s -m 20 "https://globeshift-bot.mkbsa02.workers.dev/nuvem?run=${{ github.run_id }}" >/dev/null || true
+        # 11 Dez: até 3 tentativas, só pára quando o Worker diz «aceite»: true
+        run: |
+          for i in 1 2 3; do
+            r=$(curl -s -m 20 "https://globeshift-bot.mkbsa02.workers.dev/nuvem?run=${{ github.run_id }}" || true)
+            echo "tentativa $i: $r" | tr -d '\n'; echo
+            echo "$r" | grep -q '"aceite": *true' && break
+            sleep 20
+          done
