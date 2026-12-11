@@ -199,7 +199,8 @@ try:
 
     # voz no MP4 (§10): Whisper contra o texto do ecrã
     s = passo("verificar_voz", ["python", "verificar_voz.py", str(mp4)], uv=True, ok=(0, 3))
-    v = json.loads(s.strip().splitlines()[-1])
+    # 11 Dez: na nuvem o Hugging Face escreve um aviso (stderr) depois do JSON; procura a última linha JSON
+    v = next(json.loads(l) for l in reversed(s.strip().splitlines()) if l.lstrip().startswith("{") and "concordancia" in l)
     REL.update(duracao=round(DUR, 2), concordancia_voz=v["concordancia"], palavras_trocadas=v["trocas"][:20], mp4=str(mp4), capa=str(capa) if EP.get("capa") else None)
     for f in ("descricao.txt", "roteiro_v1.md"):
         if (EP_PATH.parent / f).exists() and EP_PATH.parent != OUT:
