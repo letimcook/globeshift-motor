@@ -26,6 +26,7 @@ for f in json.load(open(NE / "ne_10m_admin_0_countries.geojson", encoding="utf-8
     gg = shape(f["geometry"])
     c = (max(gg.geoms, key=lambda q: q.area) if gg.geom_type == "MultiPolygon" else gg).representative_point()
     info[a3] = dict(nome=pr["NAME"], iso2=(iso2 or "").lower(), lat=round(c.y, 3), lon=round(c.x, 3))
+    if a3 == "TWN": info[a3]["iso2"] = "tw"       # 11 Dez: o Natural Earth dá "CN-TW" e o flagcdn responde 404
 json.dump(out, open(AQUI / "dados" / "estados.json", "w", encoding="utf-8"), separators=(",", ":"))
 json.dump(info, open(AQUI / "dados" / "paises_info.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print(len(out), "países", round((AQUI / "dados" / "estados.json").stat().st_size / 1e6, 2), "MB")

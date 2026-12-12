@@ -188,5 +188,19 @@
   "cred": "Heinrich Hoffmann, CC BY-SA 3.0 de",
   "auto": true,
   "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Hitler_portrait_crop_%28cropped%29%282%29.jpg/960px-Hitler_portrait_crop_%28cropped%29%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "anthony_albanese": {
+  "nome": "Anthony Albanese",
+  "cargo": "Prime Minister of Australia",
+  "cred": "Australian Government, CC BY 4.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Anthony_Albanese_portrait_%28re-crop%29.jpg/960px-Anthony_Albanese_portrait_%28re-crop%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "volodymyr_zelensky": {
+  "nome": "Volodymyr Zelensky",
+  "cargo": "President of Ukraine",
+  "cred": "Press Service of the President of Ukraine, CC BY 4.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Volodymyr_Zelensky_2022_official_portrait_%28cropped%29.jpg/960px-Volodymyr_Zelensky_2022_official_portrait_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
  }
 }

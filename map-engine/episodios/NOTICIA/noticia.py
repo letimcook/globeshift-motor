@@ -109,6 +109,24 @@ if FR and FR[-1].replace("*", "").strip() == FECHO_TXT:
     FR = FR[:-1]                                     # o fecho é acrescentado pelo motor
 ENC = sorted(EP.get("encenacao") or [], key=lambda e: e["frase"])
 if ENC:
+    # 12 Dez: a IA às vezes devolve encenação só para algumas frases (o motor morria no assert). Preenche as que faltam
+    # com a vista da frase anterior e um zoom alternado (a câmara nunca fica parada) e avisa no relatório.
+    _tem = {e["frase"] for e in ENC}
+    _falta = [i for i in range(len(FR)) if i not in _tem]
+    if _falta:
+        _novas = []
+        for k, i in enumerate(_falta):
+            _ant = [e for e in ENC if e.get("vista") and e["frase"] < i]
+            _src = (_ant[-1] if _ant else next((e for e in ENC if e.get("vista")), None))
+            if _src is None:
+                break
+            v = dict(_src["vista"])
+            v["r"] = max(60, round(float(v.get("r", 1500)) * (0.55 if k % 2 == 0 else 1.7)))
+            v["origem"] = (v.get("origem") or "") + " (preenchida pelo motor)"
+            _novas.append(dict(frase=i, vista=v, accoes=[], pessoas=[]))
+        ENC = sorted(ENC + _novas, key=lambda e: e["frase"])
+        EP["encenacao"] = ENC
+        print(f"AVISO encenação: as frases {_falta} vieram sem entrada; o motor preencheu-as com a vista anterior e zoom")
     # formato v2 (por frase): cada frase com "vista" nova abre uma cena (voo de câmara); as acções vão para cenas_frases.py
     assert len({e["frase"] for e in ENC}) == len(FR), f"formato v2: tem de haver uma entrada de encenação por frase ({len(FR)}), há {len(ENC)}"
     cenas = [dict(frase=e["frase"], vista=e["vista"], creditos=CRED_HIST.get(e["frase"])) for e in ENC if e.get("vista") and e["frase"] < len(FR)]

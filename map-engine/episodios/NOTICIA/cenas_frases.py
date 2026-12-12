@@ -140,7 +140,7 @@ for e in ENC:
             n_t = max(0, min(int(a.get("qtd", 1)), 6))   # "n" é a ocorrência da palavra, por isso a contagem é "qtd"
             TROFEUS.append(dict(img=a.get("miniatura", "taca_mundial"), lat=a["pos"][0], lon=a["pos"][1], n=n_t, de=round(de + a.get("atraso", 0), 2), ate=ate,
                                 l=a.get("l", 120), dx=a.get("dx", 0), dy=a.get("dy", -70), rBase=r_cena.get(k),
-                                num=a.get("num", True), etq=(a.get("etq") or "").upper() or None, val=a.get("val"), sub=a.get("sub"), silh=bool(a.get("silhueta")), altEtq=a.get("alt_etq"), valNum=a.get("val_num"), conta=a.get("conta", 0.9)))
+                                num=a.get("num", True), etq=(a.get("etq") or "").upper() or None, val=a.get("val"), sub=a.get("sub"), silh=bool(a.get("silhueta")), altEtq=a.get("alt_etq"), valNum=a.get("val_num"), conta=a.get("conta", 0.9), valFmt=a.get("val_fmt"), hex=bool(a.get("hex"))))
             PECAS_IMG.add(a.get("miniatura", "taca_mundial"))
             if a.get("cred"):
                 cr(de, a["cred"])

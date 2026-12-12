@@ -177,12 +177,14 @@ function zf(c, cam) { return c.rBase ? clamp(Math.sqrt(cam.r / c.rBase), 1, c.zM
 // 10 Dez: troféus contados (pedido do utilizador: "falou 3, vêm 3"; "não existe" = taça com X).
 // Estudo das referências (Mapvix / Aljaz Fink): cada peça entra com ressalto (outBack ~0,35 s), clarão dourado ao pousar,
 // leque com a do meio à frente, balanço leve contínuo; nunca parado.
+const _HEX_ESC = [0.51, 0.78, 0.95, 1.07, 1.12, 1.12, 1.09, 1.05, 1.02, 1.0];   // escala por quadro (30 fps), ref. Aljaz Fink
+function _escalaHex(dt) { const f = dt * 30; if (f <= 0) return 0.51; if (f >= _HEX_ESC.length - 1) return 1; const i = Math.floor(f), r = f - i; return _HEX_ESC[i] + (_HEX_ESC[i + 1] - _HEX_ESC[i]) * r; }
 const _outBack = (v) => { const u = clamp(v), s = 1.9; return 1 + (s + 1) * (u - 1) ** 3 + s * (u - 1) ** 2; };
 function trofeus(c, t, m, cam) {
   if (t < c.de || t > c.ate + 0.3) return;
   const q = projetar(c.lat, c.lon, m, cam);
   if (q[2] < 0.05) return;
-  const sai = clamp((c.ate - t) / 0.3);
+  const sai = c.hex ? (t < c.ate ? 1 : 0) : clamp((c.ate - t) / 0.3);   // ref. Aljaz: corte limpo na mudança de país, sem desvanecer
   const L = c.l * zf(c, cam);
   const n = c.n, zero = n === 0, k = zero ? 1 : n;
   const sx = L * (k > 3 ? 0.5 : 0.6);
@@ -191,18 +193,25 @@ function trofeus(c, t, m, cam) {
   const x0 = q[0] + (c.dx ?? 0), y0 = q[1] + (c.dy ?? 0);
   hud.save();
   hud.globalAlpha = sai;
-  // sombra suave de contraste por trás do grupo
+  // sombra suave de contraste por trás do grupo (os selos hex da referência não a têm)
+  if (!c.hex) {
   const sh = hud.createRadialGradient(x0, y0 + L * 0.1, 0, x0, y0 + L * 0.1, L * (0.8 + k * 0.3));
   sh.addColorStop(0, 'rgba(0,0,0,0.38)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
   hud.fillStyle = sh; hud.beginPath(); hud.arc(x0, y0 + L * 0.1, L * (0.8 + k * 0.3), 0, 7); hud.fill();
+  }
   for (const i of desenho) {
     const o = i - (k - 1) / 2, ti = c.de + i * 0.16;
     if (t < ti) continue;
-    const u = (t - ti) / 0.38, s = _outBack(u) * (1 - Math.abs(o) * 0.05);
-    const x = x0 + o * sx, y = y0 + Math.abs(o) * L * 0.07 + (1 - outExpo(u)) * -48 + Math.sin((t - ti) * 2.2 + i) * 2.2;
+    const u = (t - ti) / 0.38;
+    let s = _outBack(u) * (1 - Math.abs(o) * 0.05);
+    let x = x0 + o * sx, y = y0 + Math.abs(o) * L * 0.07 + (1 - outExpo(u)) * -48 + Math.sin((t - ti) * 2.2 + i) * 2.2;
+    if (c.hex) {                         // 11 Dez: entrada medida quadro a quadro na referência Aljaz Fink (30 fps): nasce a 51 %,
+      s = _escalaHex(t - ti);            // pico 112 % ao 4.º-5.º quadro, assenta a 100 % ao 9.º; sem queda, sem balanço
+      x = x0 + o * sx; y = y0;
+    }
     // clarão dourado ao pousar
     const g = clamp((t - ti - 0.12) / 0.5);
-    if (g > 0 && g < 1 && !zero) {
+    if (g > 0 && g < 1 && !zero && !c.hex) {
       hud.save(); hud.globalAlpha = sai * (1 - g) * 0.9;
       hud.strokeStyle = '#ffd56a'; hud.lineWidth = 5 * (1 - g) + 1;
       hud.beginPath(); hud.arc(x, y, L * (0.25 + 0.55 * g), 0, 7); hud.stroke();
@@ -214,7 +223,7 @@ function trofeus(c, t, m, cam) {
     }
     hud.save();
     hud.translate(x, y); hud.rotate(o * 0.1); hud.scale(s, s);
-    hud.fillStyle = 'rgba(0,0,0,0.3)'; hud.beginPath(); hud.ellipse(0, L * 0.6, L * 0.3, L * 0.05, 0, 0, 7); hud.fill();
+    if (!c.hex) hud.fillStyle = 'rgba(0,0,0,0.3)', hud.beginPath(), hud.ellipse(0, L * 0.6, L * 0.3, L * 0.05, 0, 0, 7), hud.fill();
     if (zero) hud.filter = 'grayscale(1) brightness(0.55)';
     if (c.silh) hud.filter = 'brightness(0)';                          // silhueta de suspense (revela-se depois)
     sprite(c.img, L);
@@ -242,7 +251,8 @@ function trofeus(c, t, m, cam) {
     contornado(c.etq, 0, 0, 'italic 900 46px Montserrat', '#ffffff', 'center', 9);
     if (c.valNum != null) {                                            // R14 v2: o valor conta até ao número (ref. contadores dos rankings)
       const u = 1 - Math.pow(1 - clamp((t - c.de - 0.3) / c.conta), 3);
-      contornado('$' + (c.valNum * u).toFixed(1) + 'B', 0, 58, '900 56px Montserrat', '#ffd24a', 'center', 10);
+      const f = c.valFmt ?? { pre: '$', suf: 'B', dec: 1 };                // R15: formato opcional (ex. %); omissão = R14
+      contornado((f.pre ?? '') + (c.valNum * u).toFixed(f.dec ?? 0) + (f.suf ?? ''), 0, 58, '900 56px Montserrat', '#ffd24a', 'center', 10);
     } else if (c.val) contornado(c.val, 0, 52, '900 44px Montserrat', '#ffd24a', 'center', 9);
     if (c.sub) contornado(c.sub, 0, (c.val || c.valNum != null) ? 100 : 46, '700 24px Montserrat', '#e8edf3', 'center', 6);
     hud.restore();
@@ -264,7 +274,7 @@ function camada32(t, m, cam) {
   for (const c of CFG.rotas ?? []) rota(c, t, m, cam);
   for (const c of CFG.impactos ?? []) impacto(c, t, m, cam);
   for (const c of CFG.pecas ?? []) peca(c, t, m, cam);
-  for (const c of CFG.trofeus ?? []) trofeus(c, t, m, cam);
+  for (const c of CFG.trofeus ?? []) if (!c.hex) trofeus(c, t, m, cam);   // os selos hex desenham-se por cima da bandeira (globo.js)
   for (const c of CFG.voos ?? []) voo(c, t, m, cam);
 }
 function camadaCarta(t, m, cam) {

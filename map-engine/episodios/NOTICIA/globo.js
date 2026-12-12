@@ -427,6 +427,7 @@ window.draw = (t) => {
   for (const c of CFG.arcosGeo) arcoGeo(c, t, m, cam);
   camada32(t, m, cam);
   dailyMapaCima(t, m, cam);
+  for (const c of CFG.trofeus ?? []) if (c.hex) trofeus(c, t, m, cam);   // 11 Dez: selos da ref. Aljaz Fink ficam SEMPRE por cima do país
   const v = hud.createLinearGradient(0, 0, 0, 420);
   v.addColorStop(0, 'rgba(2,5,11,0.86)');
   v.addColorStop(1, 'rgba(2,5,11,0)');
