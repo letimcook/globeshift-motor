@@ -108,6 +108,16 @@ FECHO_TXT = "Like and subscribe so you don't miss the next episode."
 if FR and FR[-1].replace("*", "").strip() == FECHO_TXT:
     FR = FR[:-1]                                     # o fecho é acrescentado pelo motor
 ENC = sorted(EP.get("encenacao") or [], key=lambda e: e["frase"])
+# 13 Dez: quando a IA põe o fecho (like + subscribe) como última frase, também lhe dá encenação; o fecho sai de FR
+# acima, por isso a encenação dele (e qualquer índice repetido ou fora das frases) também sai, senão o assert v2 falha.
+_vistos, _limpa = set(), []
+for _e in ENC:
+    if 0 <= _e["frase"] < len(FR) and _e["frase"] not in _vistos:
+        _vistos.add(_e["frase"]); _limpa.append(_e)
+if len(_limpa) != len(ENC):
+    print(f"AVISO encenação: {len(ENC) - len(_limpa)} entrada(s) fora das frases ou repetidas foram ignoradas")
+    ENC = _limpa
+    EP["encenacao"] = ENC
 if ENC:
     # 12 Dez: a IA às vezes devolve encenação só para algumas frases (o motor morria no assert). Preenche as que faltam
     # com a vista da frase anterior e um zoom alternado (a câmara nunca fica parada) e avisa no relatório.
