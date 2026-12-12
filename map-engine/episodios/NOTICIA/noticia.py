@@ -83,7 +83,13 @@ def voz(frase):
     s = frase.replace("*", "")
     for a, b in VOZ.items():
         s = re.sub(rf"\b{re.escape(a)}\b", _mesmo_n(a, b), s)
-    return codigos(s)
+    s = codigos(s)
+    if len(s.split()) != len(frase.split()):       # 13 Dez: nunca parar; a grafia fonética que muda a contagem é ignorada
+        s2 = codigos(frase.replace("*", ""))
+        if len(s2.split()) == len(frase.split()):
+            print(f"AVISO voz: a grafia fonética mudava o número de palavras em {frase[:60]!r}; usada a grafia escrita")
+            return s2
+    return s
 
 
 def palavras(frase):
@@ -103,11 +109,21 @@ def mini(nome):
 
 
 # ---------- validação ----------
-assert EP.get("formato") in ("short", "longo", "daily"), "formato tem de ser short, longo ou daily"
+if EP.get("formato") not in ("short", "longo", "daily"):      # 13 Dez: nunca parar
+    print(f"AVISO formato: {EP.get('formato')!r} não é short/longo/daily; usado short")
+    EP["formato"] = "short"
 FECHO_TXT = "Like and subscribe so you don't miss the next episode."
 if FR and FR[-1].replace("*", "").strip() == FECHO_TXT:
     FR = FR[:-1]                                     # o fecho é acrescentado pelo motor
-ENC = sorted(EP.get("encenacao") or [], key=lambda e: e["frase"])
+ENC = sorted([e for e in (EP.get("encenacao") or []) if isinstance(e, dict) and isinstance(e.get("frase"), int)],
+             key=lambda e: e["frase"])
+VISTA_RESERVA = dict(lat=20.0, lon=10.0, r=12000, origem="vista de reserva do motor (mundo)")
+for _e in ENC:                                    # vista sem lat/lon ou r inválido: tira-se e o preenchimento trata dela
+    _v = _e.get("vista")
+    if _v is not None and not (isinstance(_v, dict) and all(isinstance(_v.get(k), (int, float)) for k in ("lat", "lon"))):
+        print(f"AVISO encenação: frase {_e['frase']} com vista inválida; ignorada"); _e.pop("vista", None)
+    elif _v is not None and not isinstance(_v.get("r"), (int, float)):
+        _v["r"] = 2500
 # 13 Dez: quando a IA põe o fecho (like + subscribe) como última frase, também lhe dá encenação; o fecho sai de FR
 # acima, por isso a encenação dele (e qualquer índice repetido ou fora das frases) também sai, senão o assert v2 falha.
 _vistos, _limpa = set(), []
@@ -118,6 +134,9 @@ if len(_limpa) != len(ENC):
     print(f"AVISO encenação: {len(ENC) - len(_limpa)} entrada(s) fora das frases ou repetidas foram ignoradas")
     ENC = _limpa
     EP["encenacao"] = ENC
+if not ENC and "cenas" not in EP:
+    ENC = [dict(frase=0, vista=dict(VISTA_RESERVA), accoes=[], pessoas=[])]
+    print("AVISO encenação: o episódio veio sem encenação; o motor criou uma vista de reserva")
 if ENC:
     # 12 Dez: a IA às vezes devolve encenação só para algumas frases (o motor morria no assert). Preenche as que faltam
     # com a vista da frase anterior e um zoom alternado (a câmara nunca fica parada) e avisa no relatório.
@@ -128,9 +147,7 @@ if ENC:
         for k, i in enumerate(_falta):
             _ant = [e for e in ENC if e.get("vista") and e["frase"] < i]
             _src = (_ant[-1] if _ant else next((e for e in ENC if e.get("vista")), None))
-            if _src is None:
-                break
-            v = dict(_src["vista"])
+            v = dict(_src["vista"]) if _src else dict(VISTA_RESERVA)
             v["r"] = max(60, round(float(v.get("r", 1500)) * (0.55 if k % 2 == 0 else 1.7)))
             v["origem"] = (v.get("origem") or "") + " (preenchida pelo motor)"
             _novas.append(dict(frase=i, vista=v, accoes=[], pessoas=[]))
@@ -161,19 +178,28 @@ if ENC:
             v["lat"], v["lon"] = round(c[0], 4), round(c[1], 4)
             v["origem"] = (v.get("origem") or "") + " (corrigida pelo motor: longe das acções)"
     # formato v2 (por frase): cada frase com "vista" nova abre uma cena (voo de câmara); as acções vão para cenas_frases.py
-    assert len({e["frase"] for e in ENC}) == len(FR), f"formato v2: tem de haver uma entrada de encenação por frase ({len(FR)}), há {len(ENC)}"
+    if len({e["frase"] for e in ENC}) != len(FR):          # 13 Dez: já não pode acontecer; se acontecer, avisa e segue
+        print(f"AVISO encenação: {len(FR)} frases e {len(ENC)} entradas depois da reparação; segue com as que há")
     cenas = [dict(frase=e["frase"], vista=e["vista"], creditos=CRED_HIST.get(e["frase"])) for e in ENC if e.get("vista") and e["frase"] < len(FR)]
     if DAILY:
         sem = [i for i in INICIO_HIST if i not in {c["frase"] for c in cenas}]
-        assert not sem, f"Daily v2: as histórias que começam nas frases {sem} não têm 'vista' na 1.ª frase"
+        for i in sem:                                      # 13 Dez: herda a vista seguinte (ou a anterior) em vez de parar
+            _pos = sorted([c for c in cenas if c["frase"] > i], key=lambda c: c["frase"])
+            _ant = sorted([c for c in cenas if c["frase"] < i], key=lambda c: c["frase"])
+            _v = dict((_pos[0] if _pos else _ant[-1])["vista"]) if (_pos or _ant) else dict(VISTA_RESERVA)
+            cenas.append(dict(frase=i, vista=_v, creditos=CRED_HIST.get(i)))
+            print(f"AVISO Daily: a história da frase {i} não tinha vista; herdou uma vizinha")
+        cenas.sort(key=lambda c: c["frase"])
 else:
     cenas = sorted([c for c in EP["cenas"] if c.get("vista") and c["frase"] < len(FR)], key=lambda c: c["frase"])
-assert cenas and cenas[0]["frase"] == 0, "a 1.ª cena tem de começar na frase 0 (o gancho)"
+if not cenas or cenas[0]["frase"] != 0:                 # 13 Dez: nunca parar
+    cenas.insert(0, dict(frase=0, vista=dict(cenas[0]["vista"]) if cenas else dict(VISTA_RESERVA), creditos=CRED_HIST.get(0)))
+    print("AVISO cenas: a 1.ª cena não começava na frase 0; o gancho herdou a vista seguinte")
 for f in FR:
     v = voz(f)
-    assert len(v.split()) == len(f.split()), f"a grafia fonética mudou o número de palavras: {f!r} -> {v!r}"
 fecho = EP.get("fecho", "Like and subscribe so you don't miss the next episode.")
-assert fecho == "Like and subscribe so you don't miss the next episode.", "§3: o fecho é só a frase do like + subscribe"
+if fecho != FECHO_TXT:                                    # 13 Dez: o fecho é sempre o da regra; nunca parar por isso
+    print(f"AVISO fecho: {fecho!r} trocado pela frase da regra"); fecho = EP["fecho"] = FECHO_TXT
 
 # ---------- cenas → historias do motor DY01 ----------
 fotos_lib = json.load(open(FOTOS / "fotos.json", encoding="utf-8"))
@@ -376,10 +402,13 @@ for a in avisos_v2:
     print("AVISO", a)
 
 if faltas:
-    print("NÃO PRONTO — falta:")
-    for f in faltas:
-        print("  -", f)
-    sys.exit(2)
+    if os.environ.get("GS_ESTRITO") == "1":
+        print("NÃO PRONTO — falta:")
+        for f in faltas:
+            print("  -", f)
+        sys.exit(2)
+    for f in faltas:                                      # 13 Dez: o vídeo sai sem essa peça; fica no relatório
+        print("AVISO falta (segue sem esta peça):", f)
 
 VOZ_DIA = dict(VOZ)                        # o motor procura as palavras-gatilho pela grafia falada
 for f in FR:

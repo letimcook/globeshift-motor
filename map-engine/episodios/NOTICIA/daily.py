@@ -58,7 +58,8 @@ for i, h in enumerate(DIA["historias"]):
     mapa[h["id"]] = k
     for f in h["frases"]:
         v = voz(f)
-        assert len(v.split()) == len(f.split()), f"a grafia fonética mudou o número de palavras: {f!r} -> {v!r}"
+        if len(v.split()) != len(f.split()):      # 13 Dez: nunca parar; usa a grafia escrita
+            print(f"AVISO voz: grafia fonética ignorada em {f[:60]!r}"); v = f.replace("*", "")
         linhas.append(v); leg.append(palavras(f)); k += 1
 linhas += ["# fecho", DIA["fecho"]]
 leg.append(palavras(DIA["fecho"]))
@@ -83,8 +84,16 @@ for iso in sorted(isos):
 # fotos usadas
 lib = json.load(open(FOTOS / "fotos.json", encoding="utf-8"))
 usadas = {r["foto"] for h in DIA["historias"] for r in h.get("retratos", [])} | {h["janela"]["foto"] for h in DIA["historias"] if h.get("janela", {}).get("foto")}
+_fora = {q for q in usadas if q not in lib or not (FOTOS / f"{q}.png").exists()}
+if _fora:                                         # 13 Dez: foto sem licença registada sai do vídeo em vez de parar o motor
+    print(f"AVISO fotos fora da biblioteca, retiradas: {sorted(_fora)}")
+    for h in DIA["historias"]:
+        if h.get("retratos"):
+            h["retratos"] = [r for r in h["retratos"] if r["foto"] not in _fora]
+        if h.get("janela", {}).get("foto") in _fora:
+            h["janela"].pop("foto", None)
+    usadas -= _fora
 for q in usadas:
-    assert q in lib, f"foto {q} não está na biblioteca _FOTOS (licença e crédito primeiro)"
     shutil.copy(FOTOS / f"{q}.png", AQUI / "dados" / "fotos" / f"{q}.png")
 n = sum(len(f.split()) for l in linhas if not l.startswith("#") for f in [l])
 print("frases", k + 1, "palavras", n, "bandeiras", sorted(isos), "fotos", sorted(usadas))

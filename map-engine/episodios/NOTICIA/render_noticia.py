@@ -50,9 +50,17 @@ def passo(nome, cmd, uv=False, env=None, ok=(0,)):
         cmd = ["uv", "run"] + (["--offline"] if os.environ.get("GS_UV_OFFLINE", "1") == "1" else []) + ["--no-project"] + sum([["--with", p] for p in PY_PACOTES], []) + cmd
     t0 = time.time()
     e = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "UV_CACHE_DIR": UV_CACHE, **(env or {})}
-    # sem janela: corre a partir do pythonw da tarefa agendada, e cada passo abria uma consola preta
-    r = subprocess.run(cmd, cwd=AQUI, env=e, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    # 13 Dez: até 3 tentativas — falhas de rede (tiles, bandeiras, pacotes uv) e do browser são passageiras.
+    # O código 2 (faltam peças) e os códigos aceites não se repetem.
+    for tentativa in range(3):
+        # sem janela: corre a partir do pythonw da tarefa agendada, e cada passo abria uma consola preta
+        r = subprocess.run(cmd, cwd=AQUI, env=e, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if r.returncode in ok or r.returncode == 2 or tentativa == 2:
+            break
+        REL["avisos"].append(f"AVISO {nome}: falhou com {r.returncode} (tentativa {tentativa + 1}); a repetir: "
+                             + (r.stdout + r.stderr).strip()[-200:].replace("\n", " "))
+        time.sleep(10 * (tentativa + 1))
     saida = (r.stdout + r.stderr).strip()
     REL["passos"].append(dict(passo=nome, codigo=r.returncode, s=round(time.time() - t0, 1), fim=saida[-600:]))
     for l in saida.splitlines():
