@@ -127,6 +127,29 @@ if ENC:
         ENC = sorted(ENC + _novas, key=lambda e: e["frase"])
         EP["encenacao"] = ENC
         print(f"AVISO encenação: as frases {_falta} vieram sem entrada; o motor preencheu-as com a vista anterior e zoom")
+    # 12 Dez: a geocodificação às vezes erra o lugar (ex.: «South Florida» → Columbus, Kansas, a 1 600 km das acções).
+    # Se a vista de uma frase ficar a mais de 600 km do centro das acções dessa frase, puxa-se a vista para lá.
+    import math as _m
+
+    def _km(a, b):
+        la1, lo1, la2, lo2 = map(_m.radians, (a[0], a[1], b[0], b[1]))
+        h = _m.sin((la2 - la1) / 2) ** 2 + _m.cos(la1) * _m.cos(la2) * _m.sin((lo2 - lo1) / 2) ** 2
+        return 6371 * 2 * _m.asin(min(1, _m.sqrt(h)))
+    for e in ENC:
+        v = e.get("vista")
+        pts = [a.get("pos") or a.get("ate") for a in e.get("accoes", []) if (a.get("pos") or a.get("ate"))]
+        pts = [p for p in pts if isinstance(p, (list, tuple)) and len(p) == 2]
+        if not v or not pts or "lat" not in v or "lon" not in v:
+            continue
+        c = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+        if max(_km(p, c) for p in pts) > 1500:
+            continue                     # acções espalhadas (vários países): a vista larga pode estar certa
+        d = _km((v["lat"], v["lon"]), c)
+        if d > 600:
+            print(f"AVISO vista: frase {e['frase']} estava a {d:.0f} km das acções ({v.get('origem', '')[:60]}); "
+                  f"movida para {c[0]:.3f},{c[1]:.3f}")
+            v["lat"], v["lon"] = round(c[0], 4), round(c[1], 4)
+            v["origem"] = (v.get("origem") or "") + " (corrigida pelo motor: longe das acções)"
     # formato v2 (por frase): cada frase com "vista" nova abre uma cena (voo de câmara); as acções vão para cenas_frases.py
     assert len({e["frase"] for e in ENC}) == len(FR), f"formato v2: tem de haver uma entrada de encenação por frase ({len(FR)}), há {len(ENC)}"
     cenas = [dict(frase=e["frase"], vista=e["vista"], creditos=CRED_HIST.get(e["frase"])) for e in ENC if e.get("vista") and e["frase"] < len(FR)]
