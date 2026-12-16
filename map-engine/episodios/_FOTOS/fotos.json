@@ -202,5 +202,33 @@
   "cred": "Press Service of the President of Ukraine, CC BY 4.0",
   "auto": true,
   "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Volodymyr_Zelensky_2022_official_portrait_%28cropped%29.jpg/960px-Volodymyr_Zelensky_2022_official_portrait_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "bart_de_wever": {
+  "nome": "Bart De Wever",
+  "cargo": "Prime Minister",
+  "cred": "European Union, Attribution",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Bart_De_Wever%2C_2025.06.26_%2802%29.jpg/960px-Bart_De_Wever%2C_2025.06.26_%2802%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "mark_carney": {
+  "nome": "Mark Carney",
+  "cargo": "Prime Minister of Canada",
+  "cred": "Bryan Berlin, CC BY-SA 4.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Mark_Carney_Argentina_v_Spain_19_July_2026-303_%283x4_close_up_cropped%29.jpg/960px-Mark_Carney_Argentina_v_Spain_19_July_2026-303_%283x4_close_up_cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "ursula_von_der_leyen": {
+  "nome": "Ursula von der Leyen",
+  "cargo": "President of the European Commission",
+  "cred": "European People's Party, CC BY 2.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Ursula_von_der_Leyen_2024.jpg/960px-Ursula_von_der_Leyen_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "volodymyr_zelenskyy": {
+  "nome": "Volodymyr Zelenskyy",
+  "cargo": "President",
+  "cred": "Press Service of the President of Ukraine, CC BY 4.0",
+  "auto": true,
+  "origem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Volodymyr_Zelensky_2022_official_portrait_%28cropped%29.jpg/960px-Volodymyr_Zelensky_2022_official_portrait_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
  }
 }

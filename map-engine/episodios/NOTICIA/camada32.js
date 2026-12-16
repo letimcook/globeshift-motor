@@ -1,3 +1,20 @@
+// 16 Dez 2026 — rede de segurança (regra: o motor nunca falha). Um gradiente com valores não finitos ou raio
+// negativo lançava excepção e matava o render inteiro; agora desenha-se vazio e o vídeo continua.
+(() => {
+  for (const C of [globalThis.CanvasRenderingContext2D, globalThis.OffscreenCanvasRenderingContext2D]) {
+    if (!C || C.prototype.__gsSeguro) continue;
+    const P = C.prototype; P.__gsSeguro = true;
+    const fin = (a) => a.length >= 4 && a.every(Number.isFinite);
+    const rg = P.createRadialGradient;
+    P.createRadialGradient = function (...a) {
+      if (!fin(a)) a = [0, 0, 0, 0, 0, 1]; else { a[2] = Math.max(0, a[2]); a[5] = Math.max(0, a[5]); }
+      return rg.apply(this, a);
+    };
+    const lg = P.createLinearGradient;
+    P.createLinearGradient = function (...a) { return lg.apply(this, fin(a) ? a : [0, 0, 0, 1]); };
+  }
+})();
+
 // V32: miniaturas pintadas da biblioteca, presas ao mapa (voos com rasto de fumo, impactos, peças no chão, medições).
 const PIMG = {};
 async function carregarPecas(lista) {
@@ -32,7 +49,9 @@ function sprite(nome, l, sombra = true) {
 // Voo: a peça percorre o caminho de de a chega (aceleração suave), rodada na direcção do voo, com rasto de fumo.
 function voo(c, t, m, cam) {
   if (t < c.de || t > (c.ate ?? c.chega + 0.05)) return;
-  const dur = c.chega - c.de, u = c.linear ? clamp((t - c.de) / dur) : smoother(clamp((t - c.de) / dur));
+  // 16 Dez: duração nula/indefinida dava NaN e o createRadialGradient rebentava o render (regra: o motor nunca falha)
+  const dur = Math.max(0.05, (c.chega - c.de) || 0.05), u = c.linear ? clamp((t - c.de) / dur) : smoother(clamp((t - c.de) / dur));
+  if (!Number.isFinite(u)) return;
   // Rasto: baforadas de fumo deixadas ao longo do caminho; crescem e desvanecem com a idade.
   const n = 140;
   for (let k = 0; k <= n; k++) {
@@ -45,6 +64,7 @@ function voo(c, t, m, cam) {
     if (q[2] < 0.05) continue;
     const a = (1 - idade / vida) * (c.alfaRasto ?? 0.42);
     const r = (c.largRasto ?? 5) + idade * (c.cresceRasto ?? 9);
+    if (!Number.isFinite(q[0]) || !Number.isFinite(q[1]) || !(r > 0) || !Number.isFinite(r) || !Number.isFinite(a)) continue;
     const g = hud.createRadialGradient(q[0], q[1], 0, q[0], q[1], r);
     g.addColorStop(0, `rgba(235,232,226,${a})`);
     g.addColorStop(1, 'rgba(235,232,226,0)');
@@ -68,7 +88,7 @@ function voo(c, t, m, cam) {
   const [la, lo] = aoLongo(c.caminho, u);
   const [la2, lo2] = aoLongo(c.caminho, Math.min(1, u + 0.01));
   const q = projetar(la, lo, m, cam), q2 = projetar(la2, lo2, m, cam);
-  if (q[2] < 0.05) return;
+  if (q[2] < 0.05 || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) return;
   let ang = Math.atan2(q2[1] - q[1], q2[0] - q[0]);
   if (u >= 0.999) ang = c._ang ?? ang; else c._ang = ang;
   const ent = c.continua ? 1 : clamp((t - c.de) / 0.2);
