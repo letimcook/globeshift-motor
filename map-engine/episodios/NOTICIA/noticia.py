@@ -26,12 +26,12 @@ VOZ = EP.get("voz", {})
 # Daily v2 (historias[i] = {id, frases, encenacao(frase relativa), creditos}): achata tudo numa só sequência de frases;
 # a abertura entra como frase 0 da narração (offset 1) e cada história começa uma cena nova.
 DAILY = bool(EP.get("historias")) and EP.get("versao_formato") == 2
-INICIO_HIST, CRED_HIST = {}, {}
+INICIO_HIST, CRED_HIST, MANCH_HIST = {}, {}, {}
 if DAILY:
     FR, enc_abs = [], []
     for hh in EP["historias"]:
         base_h = len(FR)
-        INICIO_HIST[base_h] = hh["id"]; CRED_HIST[base_h] = hh.get("creditos")
+        INICIO_HIST[base_h] = hh["id"]; CRED_HIST[base_h] = hh.get("creditos"); MANCH_HIST[base_h] = hh.get("manchetes") or []
         FR += hh["frases"]
         enc_abs += [dict(e, frase=e["frase"] + base_h) for e in hh.get("encenacao", [])]
     EP["encenacao"], EP["formato"] = enc_abs, "daily"
@@ -423,8 +423,37 @@ if ESTILO_DY01:
                                    etiqueta=a.get("etiqueta", "CONFIRMED"), **ref))
                 elif tp == "foto" and a.get("src") and len(rt) < 1:
                     rt.append(dict(src=a["src"], nome=a["pessoa"], cargo=a.get("cargo", ""), cred=a.get("cred", ""), **ref))
+        # 18 Dez: como no DY01 aprovado, TODAS as histórias têm cartão da manchete e, havendo números, a janela.
+        # Sem «cartao» da IA, usa-se a manchete real da fonte (gravada pelo bot em «manchetes»); a etiqueta segue
+        # as etiquetas da história (CLAIMED / UNDER INVESTIGATION), senão CONFIRMED.
+        etqs = {a.get("txt") for e in es for a in e.get("accoes", []) if a.get("tipo") == "etiqueta"}
+        etq = next((x for x in ("CLAIMED", "UNDER INVESTIGATION", "DISPUTED") if x in etqs), "CONFIRMED")
+        if not ca and MANCH_HIST.get(base):
+            m = MANCH_HIST[base][0]
+            ca.append(dict(fonte=m["fonte"].upper(), data=m["data"].upper(), titulo=m["titulo"], etiqueta=etq, frase=0))
         if not ca:
             avisos_v2.append(f"Daily estilo DY01: a história '{h['id']}' não tem cartão de manchete")
+        itens, jref = [], None
+        for e in es:
+            for a in e.get("accoes", []):
+                if a.get("tipo") != "chip" or a.get("estilo") != "numero" or len(itens) >= 2:
+                    continue
+                mm = re.match(r"^\s*((?:AT LEAST|UP TO|OVER|ALMOST|NEARLY|ABOUT|~)\s*)?([$€£]?)(\d[\d,]*(?:\.\d+)?)\s*(%|K|M|BN|B|KM|MILLION|BILLION)?\b\s*(.*)$",
+                              (a.get("txt") or "").upper())
+                if not mm:
+                    continue
+                num = mm.group(3).replace(",", "")
+                val = float(num) if "." in num else int(num)
+                rot = mm.group(5).strip(" :·-") or ""
+                mort = re.search(r"KILLED|DEAD|DIED|DEATH|INJURED|WOUNDED|MISSING", rot)
+                itens.append(dict(valor=val, prefixo=((mm.group(1) or "").strip() + " " if mm.group(1) else "") + mm.group(2),
+                                  sufixo=(" " if (mm.group(4) or "") in ("MILLION", "BILLION", "KM") else "") + (mm.group(4) or ""),
+                                  rot=rot, tam=84 if len(num) + len(mm.group(4) or "") > 7 or mm.group(1) else 112, **({"cor": "#ff2d3a"} if mort else {})))
+                jref = jref or ({"palavra": a["palavra"]} if a.get("palavra") else {}) | {"frase": e["frase"] - base}
+        if itens and ca:
+            cab = next((e["cabecalho"].get("txt") for e in es if isinstance(e.get("cabecalho"), dict) and e["cabecalho"].get("txt")), None)
+            h["janela"] = dict(tipo="numero", rotulo=(cab or h["id"].replace("_", " ")).upper()[:34],
+                               canto=ca[0]["fonte"][:22], itens=itens, **jref)
         for k, v in (("paises", pa), ("pinos", pi), ("cartoes", ca), ("retratos", rt)):
             if v:
                 h[k] = v
