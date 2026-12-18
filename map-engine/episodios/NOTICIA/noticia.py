@@ -124,6 +124,39 @@ for _e in ENC:                                    # vista sem lat/lon ou r invá
         print(f"AVISO encenação: frase {_e['frase']} com vista inválida; ignorada"); _e.pop("vista", None)
     elif _v is not None and not isinstance(_v.get("r"), (int, float)):
         _v["r"] = 2500
+# 18 Dez: a IA às vezes escreve coordenadas como {"lat":..,"lon":..} ou "lat, lon" em vez de [lat, lon];
+# o motor morria com KeyError: 0 no zoom. Normaliza-se tudo para [lat, lon]; o que não se percebe sai com aviso.
+def _coord(p):
+    if isinstance(p, dict):
+        la = next((p[k] for k in ("lat", "latitude") if k in p), None)
+        lo = next((p[k] for k in ("lon", "lng", "long", "longitude") if k in p), None)
+        p = [la, lo]
+    elif isinstance(p, str):
+        p = [x.strip() for x in p.split(",")]
+    if isinstance(p, (list, tuple)) and len(p) >= 2:
+        try:
+            la, lo = float(p[0]), float(p[1])
+            if -90 <= la <= 90 and -180 <= lo <= 180:
+                return [la, lo]
+        except (TypeError, ValueError):
+            pass
+    return None
+for _e in ENC:
+    for _a in _e.get("accoes") or []:
+        if not isinstance(_a, dict):
+            continue
+        for _k in ("pos", "de", "ate"):
+            if _a.get(_k) is not None:
+                _c = _coord(_a[_k])
+                if _c is None:
+                    print(f"AVISO encenação: frase {_e['frase']} com '{_k}' inválido ({_a[_k]!r}); retirado")
+                    _a.pop(_k)
+                else:
+                    _a[_k] = _c
+        if isinstance(_a.get("via"), list):
+            _a["via"] = [c for c in (_coord(x) for x in _a["via"]) if c]
+    if isinstance(_e.get("accoes"), list):
+        _e["accoes"] = [a for a in _e["accoes"] if isinstance(a, dict)]
 # 13 Dez: quando a IA põe o fecho (like + subscribe) como última frase, também lhe dá encenação; o fecho sai de FR
 # acima, por isso a encenação dele (e qualquer índice repetido ou fora das frases) também sai, senão o assert v2 falha.
 _vistos, _limpa = set(), []
