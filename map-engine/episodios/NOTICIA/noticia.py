@@ -26,12 +26,13 @@ VOZ = EP.get("voz", {})
 # Daily v2 (historias[i] = {id, frases, encenacao(frase relativa), creditos}): achata tudo numa só sequência de frases;
 # a abertura entra como frase 0 da narração (offset 1) e cada história começa uma cena nova.
 DAILY = bool(EP.get("historias")) and EP.get("versao_formato") == 2
-INICIO_HIST, CRED_HIST, MANCH_HIST = {}, {}, {}
+INICIO_HIST, CRED_HIST, MANCH_HIST, IMG_HIST = {}, {}, {}, {}
 if DAILY:
     FR, enc_abs = [], []
     for hh in EP["historias"]:
         base_h = len(FR)
         INICIO_HIST[base_h] = hh["id"]; CRED_HIST[base_h] = hh.get("creditos"); MANCH_HIST[base_h] = hh.get("manchetes") or []
+        IMG_HIST[base_h] = hh.get("imagem")   # 25 Dez: foto/satélite de licença livre (opção A)
         FR += hh["frases"]
         enc_abs += [dict(e, frase=e["frase"] + base_h) for e in hh.get("encenacao", [])]
     EP["encenacao"], EP["formato"] = enc_abs, "daily"
@@ -457,6 +458,24 @@ if ESTILO_DY01:
         for k, v in (("paises", pa), ("pinos", pi), ("cartoes", ca), ("retratos", rt)):
             if v:
                 h[k] = v
+        im = IMG_HIST.get(base)
+        if isinstance(im, dict) and im.get("src") and im.get("url") and not (AQUI / "dados" / "fotos" / im["src"]).exists():
+            # 25 Dez: a app escolhe a imagem (licença livre) e o motor descarrega-a aqui; falhar = história sem imagem
+            try:
+                import io, urllib.request
+                from PIL import Image
+                req = urllib.request.Request(im["url"], headers={"User-Agent": "GlobeShiftDaily/1.0 (map news shorts; free-licence images)"})
+                img_ = Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=60).read())).convert("RGB")
+                if img_.width < 800 or img_.getextrema()[1][1] - img_.getextrema()[1][0] < 30:   # pequena ou vazia (WMS sem dados)
+                    raise ValueError(f"imagem fraca {img_.size}")
+                img_.thumbnail((1600, 1600)); (AQUI / "dados" / "fotos").mkdir(parents=True, exist_ok=True)
+                img_.save(AQUI / "dados" / "fotos" / im["src"], quality=90)
+            except Exception as ex_:  # noqa: BLE001 — nunca pára o motor
+                avisos_v2.append(f"Daily: imagem de '{h['id']}' não descarregou ({ex_}) — retirada")
+        if isinstance(im, dict) and im.get("src") and im.get("cred") and (AQUI / "dados" / "fotos" / im["src"]).exists():
+            h["imagem"] = im
+        elif im:
+            avisos_v2.append(f"Daily: imagem da história '{h['id']}' sem ficheiro ou sem crédito — retirada")
         novas.append(h)
     historias, ENC, ZOOMS = novas, [], []
     print(f"Daily no estilo DY01: {len(historias)} histórias, uma cena cada")

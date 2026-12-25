@@ -123,6 +123,25 @@ for i, h in enumerate(HS):
         cartoes.append(dict(fonte=c["fonte"], data=c["data"], titulo=c["titulo"], etiqueta=c.get("etiqueta"), de=round(de, 2), ate=round(ate, 2),
                             hl=[round(de + 0.35, 2), round(max(de + 1.0, hl_fim), 2)], y=1000, tEtq=round(tw(i, c.get("etq_em"), de + 0.8), 2), _alt=alt))
     jn = h.get("janela")
+    im = h.get("imagem")
+    if im and cartoes:
+        y_t = 1000 + max(c["_alt"] for c in cartoes if c["de"] >= t0 - 0.1 and c["ate"] <= t1 + 0.1) + 22
+        if 1712 - y_t - 52 < 220:   # manchete muito longa: não cabe uma foto legível por baixo → sem imagem
+            print(f"AVISO imagem de {h['id']} sem espaço por baixo da manchete — retirada")
+            im = None
+    if im and cartoes:
+        # 25 Dez (opção A): foto ou satélite de licença livre, com crédito e licença sempre à vista
+        alt_i = max(c["_alt"] for c in cartoes if c["de"] >= t0 - 0.1 and c["ate"] <= t1 + 0.1)
+        de_i = tw(i, im, (inis[0] if inis else t0 + 0.95) + 0.45)
+        ate_i = t1 if not jn else round(de_i + max(2.6, (t1 - de_i) / 2), 2)
+        y_i = 1000 + alt_i + 22
+        janelasD.append(dict(tipo="imagem", src=im["src"], rotulo=im.get("rotulo", "ARCHIVE PHOTO").upper(),
+                             canto=(im.get("canto") or "").upper(), cred=im["cred"], fx=im.get("fx", 0.5), fy=im.get("fy", 0.5),
+                             de=round(de_i, 2), ate=ate_i, y=y_i, h=im.get("h", min(440, 1712 - y_i - 52))))
+        cr(de_i, f"Image: {im['cred']}")
+        if jn:
+            jn = dict(jn, palavra=None, frase=None)
+            inis = [ate_i + 0.1 - 0.35]
     if jn and cartoes:
         alt_max = max(c["_alt"] for c in cartoes if c["de"] >= t0 - 0.1 and c["ate"] <= t1 + 0.1)
         de = tw(i, jn, (inis[0] if inis else t0 + 0.95) + 0.35)

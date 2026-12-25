@@ -332,6 +332,18 @@ function janelaD(c, t) {
       sprite(p.img, p.l ?? 150); hud.restore();
     }
     if (c.legenda) texto(c.legenda, ix + 20, iy + ih - 18, '600 19px Mono', 'rgba(230,236,244,0.75)', 'left', 1.2);
+  } else if (c.tipo === 'imagem') {
+    // 25 Dez (opção A): foto/satélite real com licença livre. Enche a janela (cover), aproximação lenta, crédito em baixo.
+    hud.fillStyle = '#0b1018'; hud.fillRect(ix, iy, iw, ih);
+    const im = fotos[c.src];
+    if (im) {
+      const z = 1.04 + 0.08 * smooth(clamp(k / Math.max(1, c.ate - c.de)));
+      const esc = Math.max(iw / im.width, ih / im.height) * z, w = im.width * esc, h = im.height * esc;
+      hud.drawImage(im, ix + (iw - w) * (c.fx ?? 0.5), iy + (ih - h) * (c.fy ?? 0.5), w, h);
+    }
+    const g = hud.createLinearGradient(0, iy + ih - 70, 0, iy + ih); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.78)');
+    hud.fillStyle = g; hud.fillRect(ix, iy + ih - 70, iw, 70);
+    texto(c.cred, ix + 18, iy + ih - 16, '500 16px Mono', 'rgba(235,240,248,0.85)', 'left', 0.5);
   } else if (c.tipo === 'foto') {
     const g = hud.createRadialGradient(ix + iw / 2, iy + ih * 0.4, 20, ix + iw / 2, iy + ih * 0.4, iw * 0.7); g.addColorStop(0, '#2c3a4c'); g.addColorStop(1, '#0b1018'); hud.fillStyle = g; hud.fillRect(ix, iy, iw, ih);
     const im = fotos[c.src];
