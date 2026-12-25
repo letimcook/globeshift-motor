@@ -85,7 +85,10 @@ def foco_capa(capa):
             cand.append(AQUI / "dados" / "fotos" / f"{k}.png")
         for m in c.get("miniaturas", []):
             cand.append(AQUI / "dados" / "mini" / f"{m['nome']}.png")
-    for e in sorted(EP.get("encenacao") or [], key=lambda e: e["frase"]):     # formato v2
+    # formato v2; 25 Dez: no Daily (historias) a encenação está dentro de cada história, e a capa fala da mais forte (a última)
+    encs = sorted(EP.get("encenacao") or [], key=lambda e: e.get("frase", 0)) or \
+        [e for h in reversed(EP.get("historias") or []) for e in (h.get("encenacao") or [])]
+    for e in encs:
         for a in e.get("accoes", []):
             if a.get("tipo") == "foto":
                 k = re.sub(r"[^a-z0-9]+", "_", a["pessoa"].lower()).strip("_")
@@ -173,6 +176,12 @@ try:
                      "[1:a]loudnorm=I=-14.5:TP=-1.5:LRA=11[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
                      "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(tmp)])
 
+    if not EP.get("capa"):
+        # 25 Dez: nunca sai sem capa. Daily → «LAST 24 HOURS»; Short → as 3 primeiras palavras do título
+        tit = (EP.get("titulos") or [EP.get("titulo") or ""])[0] if (EP.get("titulos") or EP.get("titulo")) else ""
+        EP["capa"] = "LAST 24 HOURS" if EP.get("historias") else (" ".join(re.sub(r"[^\w\s'-]", "", tit).split()[:3]) or "BREAKING NEWS")
+        EP.setdefault("capa_pilula", "TODAY" if EP.get("historias") else "BREAKING")
+        REL["avisos"].append(f"capa em falta no episódio: usada «{EP['capa']}»")
     if EP.get("capa"):
         # capa (§11): fotograma limpo da cena da revelação + texto da capa
         # fotograma da 1.ª cena (o gancho), nunca da revelação: a capa promete sem revelar (§2/§11)
