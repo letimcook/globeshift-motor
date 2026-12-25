@@ -401,7 +401,8 @@ if ESTILO_DY01:
     for j, base in enumerate(inis):
         fim = inis[j + 1] if j + 1 < len(inis) else len(FR)
         es = [e for e in ENC if base <= e["frase"] < fim]
-        vis = next(e["vista"] for e in es if e.get("vista"))
+        # 25 Dez: história inteira sem vista → usa a que «cenas» herdou de uma vizinha (antes morria com StopIteration)
+        vis = next((e["vista"] for e in es if e.get("vista")), None) or next(c["vista"] for c in cenas if c["frase"] == base)
         vis = {k: vis[k] for k in ("lat", "lon", "r", "cy") if k in vis}
         h = dict(id=INICIO_HIST[base], ancora=[vis["lat"], vis["lon"]], vista=vis, frases=FR[base:fim],
                  creditos=CRED_HIST.get(base) or "Satellite: NASA Blue Marble · Borders: Natural Earth · Flags: flagcdn")
