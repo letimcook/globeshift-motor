@@ -1,0 +1,24 @@
+name: envio
+run-name: envio
+on:
+  push:
+    branches: [longo-envio]
+permissions: {contents: read, actions: read}
+jobs:
+  envia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      K: ${{ secrets.GS_CHAVE_NUVEM }}
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: echo "corrida=$(cat corrida)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: {name: saida, path: ., run-id: "${{ steps.r.outputs.corrida }}", github-token: "${{ github.token }}"}
+      - run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in saida.enc | tar x; openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in nome.enc -out nome; sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - run: |
+          V=final/prova.mp4; if [ $(stat -c %s $V) -gt 47000000 ]; then D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $V); B=$(python3 -c "print(int(44*8192/$D-100))"); date +%T; ffmpeg -v error -y -i $V -vf scale=$([ $B -gt 5000 ] && echo 1920 || echo 1280):-2 -c:v libx264 -preset veryfast -b:v ${B}k -maxrate ${B}k -bufsize ${B}k -c:a aac -b:a 96k -movflags +faststart leve.mp4 2>/dev/null; date +%T; V=leve.mp4; fi
+          bash telegram.sh "$(cat nome)" $V
