@@ -2,7 +2,7 @@ import json,sys,time,urllib.request
 mod=sys.argv[1];out=[]
 for p in json.load(open('pedidos.json',encoding='utf8')):
     b=dict(messages=[dict(role='system',content=p['sis']),dict(role='user',content=p['pedido'])],max_tokens=12000,response_format=dict(type='json_object'))
-    b.update(dict(temperature=1.0,top_p=.95,top_k=20,chat_template_kwargs=dict(reasoning_effort='low')) if mod=='q4' else dict(temperature=.7,top_p=.8,top_k=20,chat_template_kwargs=dict(enable_thinking=False)))
+    b.update(dict(temperature=1.0,top_p=.95,top_k=64,chat_template_kwargs=dict(enable_thinking=False)) if mod=='gemma' else dict(temperature=1.0,top_p=.95,top_k=20,chat_template_kwargs=dict(reasoning_effort='low')) if mod in('q4','inkling') else dict(temperature=.7,top_p=.8,top_k=20,chat_template_kwargs=dict(enable_thinking=False)))
     t=time.time();r={}
     try:
         q=urllib.request.Request('http://127.0.0.1:8080/v1/chat/completions',json.dumps(b).encode(),{'Content-Type':'application/json'})

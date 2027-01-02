@@ -10,11 +10,11 @@ jobs:
     timeout-minutes: 200
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
         include:
-          - {m: q4, repo: unsloth/Qwen4-35B-A3B-GGUF, pad: "UD-IQ2_XS/*", ext: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU"}
-          - {m: q35, repo: unsloth/Qwen3.5-9B-GGUF, pad: "Qwen3.5-9B-UD-Q4_K_XL.gguf", ext: ""}
+          - {m: gemma, repo: unsloth/gemma-4-26B-A4B-it-qat-GGUF, pad: "*UD-Q4_K_XL.gguf", ext: "--load-mode mmap"}
+          - {m: inkling, repo: unsloth/Inkling-2-Mini-GGUF, pad: "*UD-IQ3_XXS.gguf", ext: "--load-mode mmap"}
     steps:
       - uses: actions/checkout@v4
       - name: maquina
