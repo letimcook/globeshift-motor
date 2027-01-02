@@ -198,7 +198,10 @@ if ENC:
         return 6371 * 2 * _m.asin(min(1, _m.sqrt(h)))
     for e in ENC:
         v = e.get("vista")
-        pts = [a.get("pos") or a.get("ate") for a in e.get("accoes", []) if (a.get("pos") or a.get("ate"))]
+        # 2 Jan 2027: havendo uma cidade ou um impacto, são eles o centro; o «pos» de um país é o meio do país
+        # (Caxemira: a vista certa, em Jammu, era puxada 800 km para o centro da Índia)
+        _acc = [a for a in e.get("accoes", []) if (a.get("pos") or a.get("ate"))]
+        pts = [a.get("pos") or a.get("ate") for a in ([a for a in _acc if a.get("tipo") != "pais"] or _acc)]
         pts = [p for p in pts if isinstance(p, (list, tuple)) and len(p) == 2]
         if not v or not pts or "lat" not in v or "lon" not in v:
             continue
@@ -440,7 +443,7 @@ if ESTILO_DY01:
             for a in e.get("accoes", []):
                 if a.get("tipo") != "chip" or a.get("estilo") != "numero" or len(itens) >= 2:
                     continue
-                mm = re.match(r"^\s*((?:AT LEAST|UP TO|OVER|ALMOST|NEARLY|ABOUT|~)\s*)?([$€£]?)(\d[\d,]*(?:\.\d+)?)\s*(%|K|M|BN|B|KM|MILLION|BILLION)?\b\s*(.*)$",
+                mm = re.match(r"^\s*((?:AT LEAST|UP TO|OVER|ALMOST|NEARLY|ABOUT|~)\s*)?([$€£]?)(\d[\d,]*(?:\.\d+)?)\s*(%|(?:K|M|BN|B|KM|MILLION|BILLION)\b)?(?![A-Z\d])\s*(.*)$",
                               (a.get("txt") or "").upper())
                 if not mm:
                     continue
