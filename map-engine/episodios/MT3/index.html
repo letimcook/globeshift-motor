@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:Cond;src:url(fontes/BarlowCondensed-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Sans;src:url(fontes/Barlow-Medium.ttf)}
+@font-face{font-family:Mono;src:url(fontes/IBMPlexMono-Medium.ttf)}
+@font-face{font-family:Gara;src:url(fontes/Garamond.ttf);font-weight:400 800}
+@font-face{font-family:GaraI;src:url(fontes/Garamond-Italic.ttf);font-weight:400 800}
+html,body{margin:0;background:#000;overflow:hidden}canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body><canvas id="g"></canvas><canvas id="t" width="1080" height="1920"></canvas>
+<script type="module">await import("./"+(new URLSearchParams(location.search).get("b")||"mt")+".js")</script></body></html>

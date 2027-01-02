@@ -33,6 +33,9 @@ for i, frase in enumerate(FRASES):
         t += PAUSA_CAP
     audio, sr = tts.create(frase, voice="am_michael", speed=float(os.environ.get("VEL", "1.2")), lang="en-us")
     audio = np.asarray(audio, dtype=np.float32).squeeze()
+    if os.environ.get("GS_APARA"):        # 2 Jan 2027 (MT3): a voz nunca pára — tira o silêncio das pontas de cada frase
+        v = np.where(np.abs(audio) > 0.012)[0]
+        audio = audio[max(0, v[0] - 240):v[-1] + 1200] if len(v) else audio
     inicios.append(round(t, 3))
     partes += [audio, np.zeros(int(PAUSA_S * sr), dtype=np.float32)]
     t += len(audio) / sr + PAUSA_S

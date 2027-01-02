@@ -4,6 +4,7 @@
 name: render
 run-name: render ${{ inputs.trabalho }}
 on:
+  push: {branches: [mapa]}
   workflow_dispatch:
     inputs:
       trabalho:
@@ -17,7 +18,123 @@ permissions:
   contents: read
 
 jobs:
+  # 2 Jan 2027: The Map Today no modelo Cuba (MT3): prepara -> desenha (18 máquinas) -> monta. Se algo falhar, o job «render» (motor NOTICIA) é a reserva.
+  prepara:
+    if: contains(inputs.trabalho, '/short/') || github.event_name == 'push'
+    outputs: {partes: "${{ steps.p.outputs.partes }}"}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GS_BIB: ${{ github.workspace }}/BIBLIOTECA_MINIATURAS
+      GS_TILES: ${{ github.workspace }}/.cache/tiles
+      GS_LEMO: ${{ github.workspace }}/lemo-audio
+      GS_TTS: ${{ github.workspace }}/.cache/tts
+      U2NET_HOME: ${{ github.workspace }}/.cache/u2net
+      USERPROFILE: ${{ github.workspace }}/.cache
+      GS_UV_CACHE: ${{ github.workspace }}/.uvcache
+      PYTHONUTF8: "1"
+      GS_UV_OFFLINE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: astral-sh/setup-uv@v6
+      - name: Caches (modelos, amostras, mosaicos, pacotes)
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache
+            .uvcache
+            lemo-audio/core/audio/instruments/vsco2ce
+            ~/.cache/ms-playwright
+          key: motor-v1-${{ hashFiles('lemo-audio/tools/assets.json') }}
+      - name: Dependências
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q pillow numpy shapely onnxruntime requests
+          cd map-engine && npm i -s playwright@1.64.1 && npx playwright install --with-deps chromium >/dev/null
+          cd .. && mkdir -p .cache/tts .cache/u2net .cache/tiles
+          [ -f .cache/tts/kokoro-v1.0.onnx ] || curl -sSL -o .cache/tts/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -f .cache/tts/voices-v1.0.bin ] || curl -sSL -o .cache/tts/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          [ -f .cache/u2net/u2net_human_seg.onnx ] || curl -sSL -o .cache/u2net/u2net_human_seg.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_human_seg.onnx
+          [ -d lemo-audio/core/audio/instruments/vsco2ce ] || (cd lemo-audio && sh tools/fetch.sh instruments vsco2ce >/dev/null)
+      - name: voz, plano e regras (só encriptado)
+        env:
+          GS_CHAVE_NUVEM: ${{ secrets.GS_CHAVE_NUVEM }}
+          GS_PACOTE: ${{ inputs.pacote }}
+        run: |
+          [ -f prova.json ] && export MT3_FOTOS=$(python -c "import json;print(json.load(open('prova.json')).get('fotos',''))")
+          python map-engine/episodios/MT3/mt3.py prepara
+      - id: p
+        run: N=18; [ -f prova.json ] && N=$(python -c "import json;print(json.load(open('prova.json'))['maquinas'])"); python -c "import json;print('partes='+json.dumps(list(range($N))))" >> "$GITHUB_OUTPUT"
+      - name: mapa
+        env: {K: "${{ secrets.GS_CHAVE_NUVEM }}"}
+        run: |
+          pip install -q scipy; cd map-engine/episodios/MT3; (python extra3.py dados plano.json & python dados3.py dados plano.json > mapa.txt 2>&1; c=$?; wait; exit $c) || { openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in mapa.txt -out ../../../registo_mapa.enc; exit 1; }
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in mapa.txt -out ../../../registo_mapa.enc
+          tar c dados | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -out ../../../dados.enc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mt3, path: "*.enc", retention-days: 1, compression-level: 0, if-no-files-found: ignore}
+  desenha:
+    needs: prepara
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy: {fail-fast: true, max-parallel: 18, matrix: {i: "${{ fromJson(needs.prepara.outputs.partes) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: map-engine/episodios/MT3}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/download-artifact@v4
+        with: {name: mt3, path: e}
+      - name: desenha
+        working-directory: map-engine/episodios/MT3
+        env: {K: "${{ secrets.GS_CHAVE_NUVEM }}"}
+        run: |
+          for f in pacote dados; do openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in ../../../e/$f.enc | tar x; done
+          npm init -y >/dev/null; npm i -s three@0.170.0 playwright@1.64.1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          for k in 1 2 3; do sudo apt-get install -y -qq libegl1 libegl-mesa0 libgles2 libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 >/dev/null 2>&1 && break; sleep 10; sudo apt-get update -qq; done
+          node desenha.mjs ${{ matrix.i }} ${{ strategy.job-total }} 2>> registo.txt
+      - if: always()
+        working-directory: map-engine/episodios/MT3
+        env: {K: "${{ secrets.GS_CHAVE_NUVEM }}"}
+        run: mkdir -p sai; touch registo.txt; cp registo.txt sai/registo_${{ matrix.i }}.txt; tar c sai | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -out parte_${{ matrix.i }}.enc
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "parte-${{ matrix.i }}", path: "map-engine/episodios/MT3/parte_*.enc", retention-days: 1, compression-level: 0}
+  monta:
+    needs: [prepara, desenha]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: map-engine/episodios/MT3}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/download-artifact@v4
+        with: {name: mt3, path: .}
+      - uses: actions/download-artifact@v4
+        with: {pattern: parte-*, merge-multiple: true, path: p}
+      - env: {GS_CHAVE_NUVEM: "${{ secrets.GS_CHAVE_NUVEM }}", GS_TRABALHO: "${{ inputs.trabalho }}"}
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          [ -f prova.json ] && export MT3_MOSTRA=1
+          python map-engine/episodios/MT3/mt3.py monta
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: registo-mt3, path: registo_mt3.enc, retention-days: 3, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        with: {name: saida, path: saida.bin, retention-days: 1, if-no-files-found: error}
+      - name: Avisar o bot
+        if: github.event_name != 'push'
+        run: |
+          for i in 1 2 3; do curl -s -m 20 "https://globeshift-bot.mkbsa02.workers.dev/nuvem?run=${{ github.run_id }}" | grep -q '"aceite": *true' && break; sleep 20; done
   render:
+    needs: [prepara, desenha, monta]
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.monta.result != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
