@@ -1,0 +1,101 @@
+name: longo
+run-name: longo
+on:
+  push:
+    branches: [longo]
+permissions: {contents: read, actions: read}
+concurrency: {group: longo, cancel-in-progress: true}
+env:
+  K: ${{ secrets.GS_CHAVE_NUVEM }}
+  # Telegram desligado a 1 Jan 2027: o envio do video falhou e o dono pediu para nao insistir
+jobs:
+  prepara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs: {partes: "${{ steps.p.outputs.partes }}", sistema: "${{ steps.p.outputs.sistema }}", recado: "${{ steps.t.outputs.recado }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in pacote.enc | tar xz
+      - id: t
+        run: N=$(python3 -c "import json;print(json.load(open('pedido_cenas.json')).get('nome','Longo'))"); python3 progresso.py comeca "$N" >> "$GITHUB_OUTPUT" || true
+      - id: c
+        uses: actions/cache@v4
+        with: {path: dados, key: "dados-${{ hashFiles('dados.versao') }}"}
+      - id: p
+        run: python3 -c "import json;n=json.load(open('pedido.json'));print('partes='+json.dumps(list(range(n['maquinas']))));print('sistema='+n.get('sistema','ubuntu-latest'))" >> "$GITHUB_OUTPUT"
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: pip install -q pillow numpy scipy && python3 dados.py dados
+      - run: (python3 -c 'import PIL' 2>/dev/null || pip install -q pillow) && python3 extra.py dados
+      - uses: actions/upload-artifact@v4
+        with: {name: dados, path: dados, retention-days: 1, compression-level: 0}
+  desenha:
+    needs: prepara
+    runs-on: ${{ needs.prepara.outputs.sistema }}
+    timeout-minutes: 200
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {i: "${{ fromJson(needs.prepara.outputs.partes) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/download-artifact@v4
+        with: {name: dados, path: dados}
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in pacote.enc | tar xz
+          if [ $RUNNER_OS = macOS ]; then npm init -y >/dev/null; npm i -s three@0.170.0 playwright@1.64.1 && npx playwright install chromium >/dev/null 2>&1; exit; fi
+          printf 'Acquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nAcquire::Retries "4";\n' | sudo tee /etc/apt/apt.conf.d/99rapido >/dev/null
+          # cada limpeza leva "|| true": com bash -e, um pkill sem alvo acabava com o passo antes de repetir (2 Jan 2027)
+          tenta(){ for v in 1 2 3; do if "$@" >/tmp/inst.txt 2>&1; then return 0; fi; echo "tentativa $v falhou: $*"; tail -3 /tmp/inst.txt; sudo pkill -9 apt-get || true; sudo timeout -k 5 60 dpkg --configure -a >/dev/null 2>&1 || true; sleep 3; done; return 1; }
+          npm init -y >/dev/null; npm i -s three@0.170.0 playwright@1.64.1 && tenta timeout -k 5 150 npx playwright install --with-deps chromium
+          tenta sudo timeout -k 5 90 apt-get install -y -qq mesa-vulkan-drivers libvulkan1 libegl1 libgles2 libgl1-mesa-dri
+      - name: desenha
+        run: node desenha.mjs ${{ matrix.i }} ${{ strategy.job-total }} 2>> registo.txt
+      - if: always()
+        run: mkdir -p sai; touch registo.txt; cp registo.txt sai/registo_${{ matrix.i }}.txt; tar c sai | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -out parte_${{ matrix.i }}.enc
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "parte-${{ matrix.i }}", path: "parte_*.enc", retention-days: 2, compression-level: 0}
+      - if: success() && needs.prepara.outputs.recado != ''
+        env: {GH_TOKEN: "${{ github.token }}", RECADO: "${{ needs.prepara.outputs.recado }}"}
+        run: N=$(python3 -c "import json;print(json.load(open('pedido_cenas.json')).get('nome','Longo'))"); python3 progresso.py anda "$N" > /dev/null 2>&1 || true
+  monta:
+    needs: desenha
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: python3 -c "import json;print('corrida='+str(json.load(open('pedido.json')).get('reusa','')))" >> "$GITHUB_OUTPUT"
+      # uma ou varias corridas separadas por virgula, da mais antiga para a mais recente
+      - if: steps.r.outputs.corrida != ''
+        env: {GH_TOKEN: "${{ github.token }}", CORRIDAS: "${{ steps.r.outputs.corrida }}"}
+        run: |
+          n=0; for c in ${CORRIDAS//,/ }; do n=$((n+1)); gh run download "$c" -R "$GITHUB_REPOSITORY" -p 'parte-*' -D "antes/$(printf %02d $n)"; done
+      - uses: actions/download-artifact@v4
+        with: {pattern: parte-*, merge-multiple: true, path: p}
+      - run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          for f in $(find antes -name '*.enc' 2>/dev/null | sort) p/*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in $f | tar x; done
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in pacote.enc | tar xz
+          python3 -c "
+          import glob,re,sys
+          q=sorted(int(re.search(r'q(\d+)',f).group(1)) for f in glob.glob('sai/q*.jpg'))
+          sys.exit('faltam quadros: juntar a corrida completa em reusa' if q and q!=list(range(len(q))) else 0)"
+          mkdir -p final; cp sai/registo_*.txt final/
+          if ls sai/q*.jpg >/dev/null 2>&1; then A=""; [ -f som.wav ] && A="-i som.wav -c:a aac -b:a 224k -shortest"; ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'sai/q*.jpg' $A -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart final/prova.mp4 2>/dev/null; else cp sai/*.jpg final/; fi
+          tar c final | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -out saida.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: saida, path: saida.enc, retention-days: 5, compression-level: 0}
+      - name: telegram
+        if: env.TELEGRAM_TOKEN != ''
+        timeout-minutes: 15
+        run: |
+          N=$(python3 -c "import json;print(json.load(open('pedido_cenas.json')).get('nome','Longo'))"); V=final/prova.mp4; [ -f $V ] || exit 0
+          # o Telegram aceita ate 50 MB: acima disso vai uma copia 720p; a original fica guardada
+          if [ $(stat -c %s $V) -gt 47000000 ]; then D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $V); B=$(python3 -c "print(int(44*8192/$D-100))"); ffmpeg -v error -y -i $V -vf scale=$([ $B -gt 5000 ] && echo 1920 || echo 1280):-2 -c:v libx264 -preset veryfast -b:v ${B}k -maxrate ${B}k -bufsize ${B}k -c:a aac -b:a 96k -movflags +faststart leve.mp4 2>/dev/null; V=leve.mp4; fi
+          bash telegram.sh "Pronto: $N" $V
+  parou:
+    needs: [prepara, desenha, monta]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in pacote.enc | tar xz; N=$(python3 -c "import json;print(json.load(open('pedido_cenas.json')).get('nome','Longo'))"); python3 progresso.py parou "$N"
