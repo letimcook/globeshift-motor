@@ -129,6 +129,13 @@ def foco_capa(capa):
     REL["capa_foco"] = alvo.name
 
 
+def FF_CAPA(tmp, capa, mp4):
+    return ["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-loop", "1", "-i", str(capa), "-filter_complex",
+            "[1:v]scale=1080:1920,format=yuv420p[c];[0:v][c]overlay=0:0:enable='eq(n,0)':shortest=1[v]", "-map", "[v]",
+            "-map", "0:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy",
+            "-movflags", "+faststart", str(mp4)]
+
+
 def _vivo(pid):
     """10 Dez: a trava guarda o PID; a de um processo que já morreu (rede/PC caiu a meio) não conta."""
     try:
@@ -182,7 +189,24 @@ try:
         EP["capa"] = "LAST 24 HOURS" if EP.get("historias") else (" ".join(re.sub(r"[^\w\s'-]", "", tit).split()[:3]) or "BREAKING NEWS")
         EP.setdefault("capa_pilula", "TODAY" if EP.get("historias") else "BREAKING")
         REL["avisos"].append(f"capa em falta no episódio: usada «{EP['capa']}»")
-    if EP.get("capa"):
+    if EP.get("modelo") == "pergunta":
+        # 2 Jan 2027 (pedido do utilizador): a capa é a de sempre da série: globo + «THE LAST 24 HOURS IN GEOPOLITICS» + data, sem legenda
+        capa = OUT / f"{EID}_capa.png"
+        cfg_bak = (AQUI / "cfg.json").read_text(encoding="utf-8")
+        c2 = json.loads(cfg_bak)
+        t_capa = round(c2["aberturaD"]["de"] + 1.9, 2)
+        for k in ("legTopo", "selos", "cabecalhos", "legendas", "chips", "apelos2", "pinos", "retratos", "cartoes", "janelasD", "paisesD", "impactos"):
+            c2[k] = []
+        (AQUI / "cfg.json").write_text(json.dumps(c2, ensure_ascii=False), encoding="utf-8")
+        try:
+            passo("capa", ["node", "render.mjs", "quadros", str(t_capa), str(t_capa)], env={"ANGULO": "gpu"})
+        finally:
+            (AQUI / "cfg.json").write_text(cfg_bak, encoding="utf-8")
+        from PIL import Image
+        Image.open(AQUI / "diag" / "q00.jpg").convert("RGB").save(capa)
+        EP["capa"] = "THE LAST 24 HOURS IN GEOPOLITICS"
+        passo("capa_f0", FF_CAPA(tmp, capa, mp4))
+    elif EP.get("capa"):
         # capa (§11): fotograma limpo da cena da revelação + texto da capa
         # fotograma da 1.ª cena (o gancho), nunca da revelação: a capa promete sem revelar (§2/§11)
         t_capa = round(min(DUR - 2, (tempos["inicios"][1] if len(tempos["inicios"]) > 1 else 3.0) - 0.3), 2)
@@ -202,10 +226,7 @@ try:
         finally:
             (AQUI / "cfg.json").write_text(cfg_bak, encoding="utf-8")
         foco_capa(capa)
-        passo("capa_f0", ["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-loop", "1", "-i", str(capa), "-filter_complex",
-                          "[1:v]scale=1080:1920,format=yuv420p[c];[0:v][c]overlay=0:0:enable='eq(n,0)':shortest=1[v]", "-map", "[v]",
-                          "-map", "0:a", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy",
-                          "-movflags", "+faststart", str(mp4)])
+        passo("capa_f0", FF_CAPA(tmp, capa, mp4))
     else:                                    # sem texto de capa (ex.: Daily): o MP4 sai sem capa e fica aviso
         shutil.copy(tmp, mp4); REL["avisos"].append("sem 'capa' no episódio: MP4 sem capa no fotograma 0")
 

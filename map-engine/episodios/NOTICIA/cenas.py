@@ -11,6 +11,7 @@ MAPA = json.load(open(AQUI / "mapa_frases.json", encoding="utf-8"))
 INFO = json.load(open(AQUI / "dados" / "paises_info.json", encoding="utf-8"))
 LIB = json.load(open(AQUI.parent / "_FOTOS" / "fotos.json", encoding="utf-8"))
 HS = DIA["historias"]
+PERGUNTA = DIA.get("modelo") == "pergunta"   # 2 Jan 2027: choque e pergunta primeiro; o cartão «THE LAST 24 HOURS» vem a seguir
 CY = 600                                  # centro do mapa no ecrã (metade de cima; cartões em baixo)
 
 paisesD, arcosD, pinos, bandeirinhas, retratos, cartoes, janelasD, legTopo = ([] for _ in range(8))
@@ -33,6 +34,8 @@ def linhas_titulo(txt, larg=836):
 
 def fim_hist(i):
     k1 = MAPA[HS[i + 1]["id"]] if i + 1 < len(HS) else MAPA["_fecho"]
+    if PERGUNTA and i == 0:
+        k1 = MAPA["_abertura"]
     return round(F(k1) - 0.12, 2)
 
 
@@ -64,6 +67,12 @@ ab = dict(lat=h0["ancora"][0] - 8, lon=h0["ancora"][1] - 14, r=470, cy=1000, cx=
 plano(0, ab)
 if SHORT:
     EXTRA = dict()
+elif PERGUNTA:
+    _ta, _tb = F(MAPA["_abertura"]), F(MAPA[HS[1]["id"]])
+    _fe = round(F(MAPA["_fecho"]) - 0.2, 2)
+    EXTRA = dict(aberturaD=dict(de=round(_ta - 0.05, 2), ate=round(_tb - 0.35, 2), data=DIA["data"], y=520),
+                 pontosD=[dict(de=round(_ta + 0.2, 2), ate=round(_tb + 0.4, 2), pts=[h["ancora"] for h in HS[:4]])],
+                 selos=[dict(de=0.25, ate=round(_ta - 0.1, 2), txt=DIA.get("selo", "LAST 24 HOURS")), dict(de=round(_tb + 0.3, 2), ate=_fe, txt=DIA.get("selo", "LAST 24 HOURS"))])
 else:
     plano(F(1) - 0.5, dict(ab, lon=ab["lon"] + 9, r=520))
     EXTRA = dict(aberturaD=dict(ate=round(F(1) - 0.35, 2), data=DIA["data"], y=520),
@@ -78,10 +87,18 @@ for i, h in enumerate(HS):
     t0, t1 = F(k0), fim_hist(i)
     vis = V(h["vista"])
     # voo da câmara (com recuo a meio se for longe) e arco vermelho entre as âncoras
-    sai = t0 - 0.5 if i else (0.0 if SHORT else F(1) - 0.5)
+    sai = t0 - 0.5 if i else (0.0 if SHORT or PERGUNTA else F(1) - 0.5)
     chega = sai + (1.9 if (ant_anc and dist(ant_anc, h["ancora"]) > 25) or not i else 1.45)
     if SHORT and not i:
         chega = 1.3
+    if PERGUNTA and not i:                    # o choque vê-se logo: a câmara já abre perto e só assenta
+        chega = 0.9
+        ant_vista = dict(vis, r=round(vis["r"] * 0.55))
+        cam[:] = []
+    if PERGUNTA and i == 1:                   # do lugar do choque para o globo (cartão da série) e daí para a 1.ª notícia
+        plano(_ta - 0.35, ant_vista)
+        plano(_ta + 0.9, ab)
+        ant_vista, ant_anc = dict(ab, lon=ab["lon"] + 6, r=500), None
     RANK = DIA.get("ranking")
     if RANK:                                  # 10 Dez, ref. Mapvix/Aljaz Fink: salto rápido (~0,55 s) entre países, sem recuo a meio
         sai = t0 - 0.28 if i else 0.0
@@ -158,8 +175,8 @@ for i, h in enumerate(HS):
                          linear=v.get("linear", False), fica=True, escape=v.get("escape", False), alfaRasto=v.get("rasto", 0.0), trilho=v.get("trilho"), largTrilho=v.get("largTrilho", 2.4)))
         PECAS_IMG.add(v["img"])
     for x in h.get("impactos", []):
-        de = tw(i, x, t0 + 1.5)
-        IMPACTOS.append(dict(lat=x["lat"], lon=x["lon"], t=round(de, 2), ate=t1, e=x.get("e", 0.7), fogo=x.get("fogo", True)))
+        de = t0 + x["em"] if x.get("em") else tw(i, x, t0 + 1.5)
+        IMPACTOS.append(dict(lat=x["lat"], lon=x["lon"], t=round(de, 2), ate=t1, **({"fica": True} if PERGUNTA else {}), e=x.get("e", 0.7), fogo=x.get("fogo", True)))
         PECAS_IMG.update({"explosao", "fumo", "fogo"})
     for x in h.get("medidas", []):
         MEDIDAS.append(dict(a=x["a"], b=x["b"], de=round(tw(i, x, t0 + 1.2), 2), ate=t1, txt=x["txt"], txtDy=x.get("txtDy", -40)))
@@ -191,7 +208,7 @@ for k, ws in enumerate(LEGS):
     if cur:
         blocos.append(cur)
     for b in blocos:
-        legTopo.append(dict(de=round(max(0.25, TT[idx[b[0]]] - 0.03), 2), **({"y": 1420, "tam": 66} if DIA.get("ranking") else {"y": 1720} if (SHORT or DIA.get("encenacao")) else {}), pal=[dict(w=ws[j]["w"], red=ws[j]["red"], t=round(TT[idx[j]], 2)) for j in b]))
+        legTopo.append(dict(de=round(max(0.25, TT[idx[b[0]]] - 0.03), 2), **({"y": 1420, "tam": 66} if DIA.get("ranking") else {"y": 1720} if (SHORT or DIA.get("encenacao")) else {"y": 420, "tam": min(78, int(980 / (0.63 * len(" ".join(ws[j]["w"] for j in b)))))} if PERGUNTA and k < MAPA["_abertura"] else {}), pal=[dict(w=ws[j]["w"], red=ws[j]["red"], t=round(TT[idx[j]], 2)) for j in b]))
 for a, b in zip(legTopo, legTopo[1:]):
     a["ate"] = round(min(b["de"], a["pal"][-1]["t"] + 1.2), 2)
 legTopo[-1]["ate"] = round(FALA + 0.3, 2)

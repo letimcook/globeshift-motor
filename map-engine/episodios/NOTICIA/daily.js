@@ -374,9 +374,9 @@ function retrato(c, t) {
 }
 
 function abertura(c, t) {
-  const a = janela(t, -1, c.ate, 0.35);
+  const a = janela(t, c.de ?? -1, c.ate, 0.35);
   if (a <= 0) return;
-  const s = lerp(1.03, 1, smoother(t / 1.2)), y = c.y ?? 560;
+  const s = lerp(1.03, 1, smoother((t - Math.max(0, c.de ?? 0)) / 1.2)), y = c.y ?? 560;
   hud.save(); hud.globalAlpha = a; hud.translate(W / 2, y); hud.scale(s, s);
   hud.shadowColor = 'rgba(0,0,0,0.85)'; hud.shadowBlur = 30;
   texto('THE LAST', 0, -118, '800 58px Montserrat', '#ffffff', 'center', 6);

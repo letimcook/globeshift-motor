@@ -204,7 +204,7 @@ for v in _novos:
     else:
         v["ate"] = round(min(v["ate"], v["chega"] + 0.4), 2)
 for x in IMPACTOS:
-    x["ate"] = round(min(x["ate"], x["t"] + 3.5), 2)
+    x["ate"] = round(min(x["ate"], x["t"] + (9 if x.get("fica") else 3.5)), 2)   # «fica»: o fumo do choque acompanha a pergunta
 for v in VOOS:
     v.pop("_abatido", None); v.pop("_nossa", None); v.pop("_papel", None); v.pop("_k", None)
 # 5) Disparo: um míssil/drone que parte do ponto final de um avião só sai quando o avião lá chega (o avião acelera se for preciso).

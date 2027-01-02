@@ -23,9 +23,12 @@ FOTOS = AQUI.parent / "_FOTOS"
 LIB_FOTOS = json.load(open(FOTOS / "fotos.json", encoding="utf-8"))
 BIB = Path(os.environ.get("GS_BIB", "D:/Bluetooh 2026/animações/SÉRIES/GLOBE SHIFT/BIBLIOTECA_MINIATURAS"))   # nuvem: GS_BIB
 VOZ = EP.get("voz", {})
+if EP.get("modelo") == "pergunta":       # 2 Jan 2027: a voz soletra sílabas em maiúsculas («Kha-meh-NEY» → «N, E, Y»)
+    VOZ = {k: re.sub(r"(?<=-)[A-Z]{2,}|\b[A-Z]{2,}(?=-)", lambda m: m.group(0).lower(), v) for k, v in VOZ.items()}
 # Daily v2 (historias[i] = {id, frases, encenacao(frase relativa), creditos}): achata tudo numa só sequência de frases;
 # a abertura entra como frase 0 da narração (offset 1) e cada história começa uma cena nova.
 DAILY = bool(EP.get("historias")) and EP.get("versao_formato") == 2
+PERGUNTA = DAILY and EP.get("modelo") == "pergunta"      # a abertura entra depois do gancho (a 1.ª história)
 INICIO_HIST, CRED_HIST, MANCH_HIST, IMG_HIST = {}, {}, {}, {}
 if DAILY:
     FR, enc_abs = [], []
@@ -432,7 +435,9 @@ if ESTILO_DY01:
         # Sem «cartao» da IA, usa-se a manchete real da fonte (gravada pelo bot em «manchetes»); a etiqueta segue
         # as etiquetas da história (CLAIMED / UNDER INVESTIGATION), senão CONFIRMED.
         etqs = {a.get("txt") for e in es for a in e.get("accoes", []) if a.get("tipo") == "etiqueta"}
-        etq = next((x for x in ("CLAIMED", "UNDER INVESTIGATION", "DISPUTED") if x in etqs), "CONFIRMED")
+        etq = next((x for x in ("CLAIMED", "UNDER INVESTIGATION", "DISPUTED", *(("UNVERIFIED",) if PERGUNTA else ())) if x in etqs), "CONFIRMED")
+        if etq == "UNVERIFIED":
+            etq = None                        # a etiqueta é da frase, não da manchete publicada
         if not ca and MANCH_HIST.get(base):
             m = MANCH_HIST[base][0]
             ca.append(dict(fonte=m["fonte"].upper(), data=m["data"].upper(), titulo=m["titulo"], etiqueta=etq, frase=0))
@@ -457,7 +462,9 @@ if ESTILO_DY01:
                 jref = jref or ({"palavra": a["palavra"]} if a.get("palavra") else {}) | {"frase": e["frase"] - base}
         if itens and ca:
             cab = next((e["cabecalho"].get("txt") for e in es if isinstance(e.get("cabecalho"), dict) and e["cabecalho"].get("txt")), None)
-            h["janela"] = dict(tipo="numero", rotulo=(cab or h["id"].replace("_", " ")).upper()[:34],
+            if PERGUNTA and "?" in (cab or ""):
+                cab = None
+            h["janela"] = dict(tipo="numero", rotulo=(cab or (itens and PERGUNTA and base == inis[-1] and "TOLL") or h["id"].replace("_", " ")).upper()[:34],
                                canto=ca[0]["fonte"][:22], itens=itens, **jref)
         for k, v in (("paises", pa), ("pinos", pi), ("cartoes", ca), ("retratos", rt)):
             if v:
@@ -489,6 +496,30 @@ if ESTILO_DY01:
             h["imagem"] = im
         elif im:
             avisos_v2.append(f"Daily: imagem da história '{h['id']}' sem ficheiro ou sem crédito — retirada")
+        if PERGUNTA and not novas:
+            # 2 Jan 2027, modelo «uma pergunta, um mapa»: o gancho é só mapa e choque, em ecrã cheio (sem manchete, janela nem foto que dêem a resposta)
+            for k in ("cartoes", "janela", "imagem", "retratos"):
+                h.pop(k, None)
+            acs = [(e["frase"] - base, a) for e in es for a in e.get("accoes", []) if a.get("tipo") == "impacto" and a.get("pos")]
+            h["impactos"] = [dict(lat=a["pos"][0] + 0.25 * j, lon=a["pos"][1] - 0.35 * j, e=2.1 - 0.5 * j, frase=r, **({"em": 0.45} if not j and not r else {"palavra": a["palavra"]} if a.get("palavra") else {}))
+                             for j, (r, a) in enumerate(acs[:2])]
+            if acs:                                     # um só pin: o lugar do choque, quando é dito
+                a = acs[0][1]; lug = (a.get("t1") or "").upper()
+                if lug:
+                    h["pinos"] = [dict(lat=a["pos"][0], lon=a["pos"][1], t1=lug, frase=0, palavra=lug.split()[0].title())]
+                alvo = [c for c in h.get("paises", []) if c["pais"] not in ("USA",)][-1:]      # só o país onde acontece
+                h["paises"] = alvo or h.get("paises", [])
+                vis = dict(vis, lat=a["pos"][0], lon=a["pos"][1]); h["ancora"] = [vis["lat"], vis["lon"]]
+            h["vista"] = dict(vis, r=min(vis["r"], 2900), cy=940)
+        elif PERGUNTA and base == inis[-1]:
+            h["vista"] = dict(vis, r=min(vis["r"], 2900))
+            vistos_p = {}                                   # o mesmo lugar só leva um pin (o primeiro)
+            h["pinos"] = [vistos_p.setdefault((round(q["lat"], 1), round(q["lon"], 1)), q) for q in h.get("pinos", [])
+                          if (round(q["lat"], 1), round(q["lon"], 1)) not in vistos_p]
+            for q in h["pinos"]:
+                q["lado"] = "e"
+            h["impactos"] = [dict(lat=a["pos"][0], lon=a["pos"][1], e=1.1, frase=e["frase"] - base, **({"palavra": a["palavra"]} if a.get("palavra") else {}))
+                             for e in es for a in e.get("accoes", []) if a.get("tipo") == "impacto" and a.get("pos")][-1:]
         novas.append(h)
     historias, ENC, ZOOMS = novas, [], []
     print(f"Daily no estilo DY01: {len(historias)} histórias, uma cena cada")
@@ -511,15 +542,20 @@ for f in FR:
         if codigos(w2) != w2:
             VOZ_DIA[w2] = codigos(w2)
 dia = dict(edicao=EP.get("id") or EP.get("edicao"), formato=EP["formato"], short=not DAILY, data=EP.get("data", ""),
-           abertura=EP.get("abertura") if DAILY else None, selo=EP.get("selo", "LAST 24 HOURS"), fecho=fecho,
+           abertura=EP.get("abertura") if DAILY else None, **({"modelo": "pergunta"} if PERGUNTA else {}), selo=EP.get("selo", "LAST 24 HOURS"), fecho=fecho,
            voz=VOZ_DIA, historias=historias, encenacao=ENC, offset=1 if DAILY else 0, zooms=ZOOMS, titulo=EP.get("titulo"), capa=EP.get("capa"), ranking=EP.get("ranking"))
 json.dump(dia, open(AQUI / "dia.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # ---------- narração, legendas, índice ----------
 linhas, leg, mapa, k = [], [], {}, 0
-if DAILY:
-    linhas += ["# abertura", voz(EP["abertura"])]; leg.append(palavras(EP["abertura"])); k = 1
-for h in historias:
+def _abertura():
+    global k
+    linhas.extend(["# abertura", voz(EP["abertura"])]); leg.append(palavras(EP["abertura"])); mapa["_abertura"] = k; k += 1
+if DAILY and not PERGUNTA:
+    _abertura()
+for i_h, h in enumerate(historias):
+    if PERGUNTA and i_h == 1:
+        _abertura()
     linhas.append(f"# {h['id']}")
     mapa[h["id"]] = k
     for f in h["frases"]:

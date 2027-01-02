@@ -158,6 +158,11 @@ for a, b in zip(C["camera"], C["camera"][1:]):
     if abs(a["lon"] - b["lon"]) > 15 or abs(a["r"] - b["r"]) > 1200:
         varrer(a["t"], 1.0, 0.15)
 pancada(0.05, 52, 0.22)
+# 2 Jan 2027, modelo «uma pergunta»: o choque ouve-se; cada explosão tem uma pancada grave e um sopro curto
+if C.get("aberturaD") and C["aberturaD"].get("de"):
+    for x in C.get("impactos", []):
+        pancada(x["t"], 46, 0.5, 1.8)
+        varrer(x["t"], 0.7, 0.16)
 
 # ---------- voz e mistura (níveis das regras: música ~11 LU abaixo, efeitos ~13 LU abaixo) ----------
 voz, sr = sf.read(AQUI / "narracao.wav", always_2d=False)
