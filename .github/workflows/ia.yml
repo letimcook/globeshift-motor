@@ -1,0 +1,52 @@
+name: teste ia
+on:
+  push:
+    branches: [ia-teste]
+permissions:
+  contents: read
+jobs:
+  ia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {m: q4, repo: unsloth/Qwen4-35B-A3B-GGUF, pad: "UD-IQ2_XS/*", ext: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU"}
+          - {m: q35, repo: unsloth/Qwen3.5-9B-GGUF, pad: "Qwen3.5-9B-UD-Q4_K_XL.gguf", ext: ""}
+    steps:
+      - uses: actions/checkout@v4
+      - name: maquina
+        run: |
+          nproc; lscpu | grep 'Model name'; free -h; df -h / /mnt || true
+      - name: programa e modelo
+        run: |
+          mkdir -p ll modelo
+          curl -fsSL -o ll.tgz https://github.com/ggml-org/llama.cpp/releases/download/b13895/llama-b13895-bin-ubuntu-x64.tar.gz
+          tar xzf ll.tgz -C ll; rm ll.tgz
+          pip -q install huggingface_hub
+          time hf download "${{ matrix.repo }}" --include "${{ matrix.pad }}" --local-dir modelo
+          find modelo -name '*.gguf' -exec ls -lh {} +; df -h /
+      - name: abrir pedidos
+        env:
+          K: ${{ secrets.GS_CHAVE_NUVEM }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in pedidos.enc -out pedidos.json
+      - name: escrever
+        run: |
+          S=$(find ll -name llama-server -type f | head -1); G=$(find modelo -name '*.gguf' | sort | head -1)
+          export LD_LIBRARY_PATH=$(dirname $S)
+          nohup $S --model "$G" ${{ matrix.ext }} -c 40000 -np 1 -t 4 --host 127.0.0.1 --port 8080 --jinja > servidor.log 2>&1 &
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 5; done
+          curl -s http://127.0.0.1:8080/health || { grep -iE 'error|fail|unknown|invalid' servidor.log | head -20; tail -5 servidor.log; exit 1; }
+          free -h; python3 corre.py ${{ matrix.m }}; free -h
+      - name: fechar
+        if: always()
+        env:
+          K: ${{ secrets.GS_CHAVE_NUVEM }}
+        run: |
+          [ -f saida.json ] && openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in saida.json -out saida.enc || true
+          rm -f pedidos.json saida.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "ia-${{ matrix.m }}", path: saida.enc, retention-days: 7, if-no-files-found: ignore}
