@@ -1,0 +1,17 @@
+name: cartao
+run-name: cartao
+on: {push: {branches: [cartao]}}
+permissions: {contents: read}
+jobs:
+  faz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: {K: "${{ secrets.GS_CHAVE_NUVEM }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in pacote.enc | tar xz
+          pip install -q requests pillow; python3 faz.py
+          tar c final | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -out saida.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: saida, path: saida.enc, retention-days: 3, compression-level: 0}
