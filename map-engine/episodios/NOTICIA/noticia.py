@@ -469,6 +469,15 @@ if ESTILO_DY01:
                 img_ = Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=60).read())).convert("RGB")
                 if img_.width < 800 or img_.getextrema()[1][1] - img_.getextrema()[1][0] < 30:   # pequena ou vazia (WMS sem dados)
                     raise ValueError(f"imagem fraca {img_.size}")
+                if im.get("retrato"):   # 2 Jan 2027: retrato do líder inteiro numa janela larga, com o fundo desfocado dele próprio; a cara nunca é cortada
+                    from PIL import ImageFilter, ImageEnhance
+                    L_, A_ = 1600, 760
+                    fundo = img_.resize((L_, max(A_, round(img_.height * L_ / img_.width)))).filter(ImageFilter.GaussianBlur(40))
+                    fundo = ImageEnhance.Brightness(fundo.crop((0, 0, L_, A_))).enhance(0.55)
+                    k_ = A_ * (1.0 if img_.width >= img_.height else 1.3) / img_.height
+                    fig = img_.resize((round(img_.width * k_), round(img_.height * k_)))
+                    fig = fig.crop((0, 0, min(fig.width, L_), A_))
+                    fundo.paste(fig, ((L_ - fig.width) // 2, 0)); img_ = fundo
                 img_.thumbnail((1600, 1600)); (AQUI / "dados" / "fotos").mkdir(parents=True, exist_ok=True)
                 img_.save(AQUI / "dados" / "fotos" / im["src"], quality=90)
             except Exception as ex_:  # noqa: BLE001 — nunca pára o motor
